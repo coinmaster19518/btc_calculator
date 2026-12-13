@@ -1,12 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>현물 분할 매수 계산기</title>
-<meta name="description" content="비트코인 현물을 나눠 살 때 차수별 평단, 손익분기점, 목표가 수익을 미리 계산하는 무료 도구입니다.">
+<title>Bitcoin DCA Calculator: Average Price and Break-Even (Spot)</title>
+<meta name="description" content="Free spot DCA calculator. Plan up to 10 Bitcoin buys and see your average price, break-even and balance at a target price, including coins you already own.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="calc.css">
+<link rel="canonical" href="https://btccalculator.co.kr/spot.html">
+<link rel="alternate" hreflang="en" href="https://btccalculator.co.kr/spot.html">
+<link rel="alternate" hreflang="ko" href="https://btccalculator.co.kr/spot-ko.html">
+<link rel="alternate" hreflang="x-default" href="https://btccalculator.co.kr/spot.html">
+<script src="lang.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-N0FPC0QQRN"></script>
 <script>
 window['ga-disable-G-N0FPC0QQRN']=!/^https/.test(location.protocol);
@@ -18,22 +23,23 @@ gtag('config','G-N0FPC0QQRN',{allow_google_signals:false,allow_ad_personalizatio
 </head>
 <body>
 <header class="band deep">
-<nav><h1>현물 분할 매수 계산기</h1><div><a href="#plan">매수 플랜</a><a href="#outcome">손익</a><a href="#alert">알림</a><a href="#guide">용어</a></div></nav>
-<div class="mode"><a href="index.html">선물 계산기</a><a href="spot.html" aria-current="page">현물 계산기</a></div>
+<div class="lang"><span>Language</span><a href="spot.html" lang="en" hreflang="en" data-lang="en" aria-current="true">English</a><a href="spot-ko.html" lang="ko" hreflang="ko" data-lang="ko">한국어</a></div>
+<nav><h1>Spot DCA calculator</h1><div><a href="#plan">Buy plan</a><a href="#outcome">Outcomes</a><a href="#alert">Alerts</a><a href="#guide">Terms</a></div></nav>
+<div class="mode"><a href="index.html">Futures</a><a href="spot.html" aria-current="page">Spot</a></div>
 <div id="live">
-<div><span class="soft">비트코인 현재가 (바이낸스 현물)</span><b id="lp">–</b></div>
-<p id="lt">시세에 연결하는 중입니다.</p>
-<button id="lb" hidden>현재가를 첫 매수가로</button><button id="lr" hidden>다시 연결</button>
+<div><span class="soft">Bitcoin price (Binance spot)</span><b id="lp">–</b></div>
+<p id="lt">Connecting to live prices.</p>
+<button id="lb" hidden>Use as first buy price</button><button id="lr" hidden>Reconnect</button>
 </div>
 <div class="hero">
 <div>
 <div class="two">
-<label for="b">가진 돈<input id="b" inputmode="decimal"></label>
-<label for="fee">거래 수수료 (%)<input id="fee" inputmode="decimal"></label>
+<label for="b">Your cash<input id="b" inputmode="decimal"></label>
+<label for="fee">Trading fee (%)<input id="fee" inputmode="decimal"></label>
 </div>
-<div class="ratio"><label for="r">이번에 쓸 비율</label><span><input id="r" inputmode="decimal">%</span></div>
-<input type="range" id="rs" min="0" max="100" step="0.5" aria-label="이번에 쓸 비율 조절">
-<div class="split"><span>코인 사는 데 사용<b id="used"></b></span><span>현금으로 남김<b id="kept"></b></span></div>
+<div class="ratio"><label for="r">Share to spend</label><span><input id="r" inputmode="decimal">%</span></div>
+<input type="range" id="rs" min="0" max="100" step="0.5" aria-label="Adjust share to spend">
+<div class="split"><span>Spent on coins<b id="used"></b></span><span>Kept as cash<b id="kept"></b></span></div>
 </div>
 <div>
 <p id="say" role="status"></p>
@@ -45,43 +51,43 @@ gtag('config','G-N0FPC0QQRN',{allow_google_signals:false,allow_ad_personalizatio
 <main>
 <div class="band main" id="plan">
 <section>
-<h2>평단까지 얼마나 올라야 하나</h2>
-<p class="soft">막대 위는 그때까지의 평단, 아래는 매수가입니다. %는 그 가격에서 평단까지 올라야 하는 폭입니다.</p>
-<svg id="chart" role="img" aria-label="차수별 평단과 매수가"></svg>
+<h2>How far price must rise to reach your average</h2>
+<p class="soft">The top of each bar is your average so far. The bottom is the buy price. The % is the rise needed from that price to your average.</p>
+<svg id="chart" role="img" aria-label="Average price and buy price for each buy"></svg>
 <dl class="figs" id="figs"></dl>
 </section>
 <section>
-<h2>매수 플랜</h2>
-<p id="cl" style="font-weight:600;margin:14px 0 6px">몇 번에 나눠 살까요?</p>
+<h2>Buy plan</h2>
+<p id="cl" style="font-weight:600;margin:14px 0 6px">How many buys?</p>
 <div id="cnt" role="group" aria-labelledby="cl"></div>
 <div class="set">
-<label for="g1">첫 매수가<input id="g1" inputmode="decimal"></label>
-<label for="g2">마지막 매수가<input id="g2" inputmode="decimal"></label>
+<label for="g1">First buy price<input id="g1" inputmode="decimal"></label>
+<label for="g2">Last buy price<input id="g2" inputmode="decimal"></label>
 </div>
-<div class="lean"><label for="gk">쏠림 정도</label><output id="kt" for="gk"></output></div>
+<div class="lean"><label for="gk">Weighting</label><output id="kt" for="gk"></output></div>
 <input type="range" id="gk" min="-2" max="2" step="0.1">
-<div id="kp"><button data-k="-1">위에서 많이</button><button data-k="0">같은 수량</button><button data-k="1.5">아래로 많이</button></div>
-<p class="soft">횟수, 가격, 쏠림 정도를 바꾸면 아래 주문이 새로 나뉩니다. 금액을 직접 고치면 쓸 비율이 거기에 맞춰 바뀝니다.</p>
-<div class="row head"><span>차수</span><span>매수가</span><span>비중 %</span><span>금액</span><span></span></div>
+<div id="kp"><button data-k="-1">More up high</button><button data-k="0">Equal size</button><button data-k="1.5">More down low</button></div>
+<p class="soft">Changing the number of buys, the prices or the weighting rebuilds the orders below. If you edit an amount, the share to spend adjusts to match.</p>
+<div class="row head"><span>No.</span><span>Price</span><span>Share %</span><span>Amount</span><span></span></div>
 <div id="rows"></div>
-<div class="acts"><button id="add">주문 추가</button><button id="undo">되돌리기</button><button id="reset">예시로 초기화</button><button id="copy" class="go">플랜 복사</button></div>
+<div class="acts"><button id="add">Add order</button><button id="undo">Undo</button><button id="reset">Reset to example</button><button id="copy" class="go">Copy plan</button></div>
 <details id="own">
-<summary>이미 가진 코인이 있다면</summary>
+<summary>Already own some coins?</summary>
 <div class="set">
-<label for="hq">가진 수량<input id="hq" inputmode="decimal"></label>
-<label for="ha">지금 평단<input id="ha" inputmode="decimal"></label>
+<label for="hq">Quantity you own<input id="hq" inputmode="decimal"></label>
+<label for="ha">Current average price<input id="ha" inputmode="decimal"></label>
 </div>
-<p class="soft">넣으면 물타기한 뒤의 평단과 손익을 함께 계산합니다. <a href="averaging-down.html" style="color:var(--teal)">물타기 평단 계산법 보기</a></p>
+<p class="soft">Fill these in to see your average and profit or loss after averaging down. <a href="averaging-down.html" style="color:var(--teal)">How averaging down is calculated</a></p>
 </details>
-<p class="soft" style="margin-top:14px">처음 보이는 숫자는 예시입니다. 금액과 가격을 모두 원화로 넣어도 계산은 같습니다. 입력한 값은 이 브라우저에만 저장됩니다.</p>
+<p class="soft" style="margin-top:14px">The numbers you see first are an example. Any currency works as long as cash and prices use the same one. What you enter is saved only in this browser.</p>
 </section>
 </div>
 <section class="band tint" id="outcome">
-<h2>떨어질 때와 오를 때의 잔고</h2>
+<h2>Your balance if price falls or rises</h2>
 <div class="set" style="max-width:640px">
-<label for="d">하락 가격<input id="d" inputmode="decimal"></label>
-<label for="t">목표 가격<input id="t" inputmode="decimal"></label>
-<label for="g">원하는 수익률 (%)<input id="g" inputmode="decimal"></label>
+<label for="d">Price if it falls<input id="d" inputmode="decimal"></label>
+<label for="t">Target price<input id="t" inputmode="decimal"></label>
+<label for="g">Profit you want (%)<input id="g" inputmode="decimal"></label>
 </div>
 <p id="need" style="font-size:18px;font-weight:600"></p>
 <div id="bars"></div>
@@ -89,166 +95,21 @@ gtag('config','G-N0FPC0QQRN',{allow_google_signals:false,allow_ad_personalizatio
 </section>
 <section class="band" id="alert"></section>
 <section class="band tint" id="guide">
-<h2>용어와 계산 방식</h2>
+<h2>Terms and formulas</h2>
 <div class="notes">
-<div><h3>평단</h3><p>코인을 사는 데 쓴 돈을 받은 코인 수로 나눈 값입니다. 수수료가 빠진 수량으로 나누므로 매수 수수료가 들어 있습니다.</p></div>
-<div><h3>손익분기점</h3><p>팔 때 내는 수수료까지 빼고도 쓴 돈을 되찾는 가격입니다. 평단보다 조금 높습니다.</p></div>
-<div><h3>쏠림 정도</h3><p>차수별 수량을 차수 번호의 거듭제곱 비율로 나눕니다. 0은 매번 같은 수량이고, 최적값이 아니라 나누는 규칙입니다.</p></div>
-<div><h3>선물과 다른 점</h3><p>현물은 빌린 돈이 없어서 청산과 펀딩비가 없습니다. 대신 산 금액만큼만 수익이 나고, 가격이 떨어지면 평가액도 같이 줄어듭니다.</p></div>
-<div><h3>빠져 있는 것</h3><p>출금 수수료, 세금, 거래소 간 가격 차이, 주문의 최소 단위는 계산에 넣지 않았습니다.</p></div>
+<div><h3>Average price</h3><p>What you spent divided by the coins you received. Coins are counted after the fee is taken, so the buying fee is already included.</p></div>
+<div><h3>Break-even</h3><p>The price that returns what you spent even after the selling fee. It is slightly above your average price.</p></div>
+<div><h3>Weighting</h3><p>Quantity is split by the buy number raised to a power. At 0 every buy is the same quantity. It is a rule for dividing orders, not an optimal answer.</p></div>
+<div><h3>How spot differs from futures</h3><p>Spot uses no borrowed money, so there is no liquidation and no funding. You only gain on the amount you bought, and its value falls when price falls.</p></div>
+<div><h3>What is left out</h3><p>Withdrawal fees, taxes, price differences between exchanges and minimum order sizes are not included.</p></div>
 </div>
 </section>
 </main>
 <footer class="band deep" style="padding-block:28px">
-<p>입력한 가정에 따른 계산일 뿐 투자 권유가 아닙니다. 현물도 가격이 떨어지면 원금을 잃을 수 있습니다.</p>
-<p class="links"><a href="index.html">선물 계산기</a> <a href="averaging-down.html">물타기 평단 계산법</a> <a href="about.html">소개와 문의</a> <a href="privacy.html">개인정보처리방침</a></p>
+<p>These are calculations based on your inputs, not investment advice. You can lose money on spot when price falls.</p>
+<p class="links"><a href="index.html">Futures calculator</a> <a href="averaging-down.html">Averaging down guide</a> <a href="about.html">About and contact</a> <a href="privacy.html">Privacy policy</a></p>
 </footer>
 <script src="alert.js"></script>
-<script>
-{
-const $=id=>document.getElementById(id),KEY='spotcalc1',F=['b','fee','r','hq','ha','d','t','g'];
-const num=v=>{const x=parseFloat(String(v).replace(/,/g,''));return isFinite(x)&&x>=0?x:0};
-const n=(v,d)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
-const pr=v=>n(v,v>=1000?0:v>=1?2:6),raw=v=>n(v,8),sum=a=>a.reduce((t,v)=>t+v,0),copy=o=>JSON.parse(JSON.stringify(o));
-const ok=s=>s&&[...F,'k'].every(k=>Number.isFinite(s[k]))&&Array.isArray(s.rows)&&s.rows.length&&s.rows.length<=10&&s.rows.every(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite));
-function shares(hi,lo,c,k){
-  const o=Array.from({length:c},(_,i)=>{const p=!i?hi:i===c-1?lo:+(hi-(hi-lo)*i/(c-1)).toPrecision(5);return[p,p*(i+1)**k]}),T=sum(o.map(r=>r[1]));
-  return o.map(([p,v])=>[p,v/T*100]);
-}
-const demo=()=>({b:2000,fee:.1,r:100,hq:0,ha:0,d:40000,t:100000,g:30,k:1.5,rows:shares(47700,40100,5,1.5)});
-let s,hist=[],last,res,snap=null,px=0,seen=0;
-try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!ok(s))s=demo();
-last=JSON.stringify(s);
-
-function calc(){
-  const fe=s.fee/100,B=s.b*s.r/100,Q0=s.ha>0?s.hq:0,C0=Q0*s.ha;
-  let Q=Q0,C=C0,used=0;
-  const list=s.rows.map(([p,c],i)=>({p,a:B*c/100,i})).filter(o=>o.p>0&&o.a>0).sort((a,b)=>b.p-a.p);
-  list.forEach(o=>{
-    o.q=o.a/o.p*(1-fe);Q+=o.q;C+=o.a;used+=o.a;
-    o.Q=Q;o.avg=C/Q;o.even=o.avg/(1-fe);o.up=o.avg/o.p-1;
-    const cash=s.b-used,q=Q;o.at=v=>cash+q*v*(1-fe);
-  });
-  return{fe,B,Q0,C0,list,end:list[list.length-1],put:s.b+C0};
-}
-function rows(){$('rows').innerHTML=s.rows.map((r,i)=>`<div class="row"><b id="k${i}"></b><input id="p${i}" data-i="${i}" data-c="p" inputmode="decimal" aria-label="매수가"><input id="c${i}" data-i="${i}" data-c="c" inputmode="decimal" aria-label="비중"><input id="a${i}" data-i="${i}" data-c="a" inputmode="decimal" aria-label="금액"><button data-del="${i}" aria-label="주문 삭제">×</button><output id="o${i}"></output></div>`).join('')}
-function sync(all){
-  const set=(id,v)=>{const e=$(id);if(all||e!==document.activeElement)e.value=v},B=s.b*s.r/100;
-  F.forEach(k=>set(k,k==='r'?n(s.r,1):raw(s[k])));
-  s.rows.forEach((r,i)=>{set('p'+i,raw(r[0]));set('c'+i,n(r[1],1));set('a'+i,n(B*r[1]/100,2))});
-  const P=s.rows.map(r=>r[0]).filter(p=>p>0);
-  if(P.length){set('g1',raw(Math.max(...P)));if(P.length>1||!$('g2').value)set('g2',raw(P.length>1?Math.min(...P):+(P[0]*.84).toPrecision(3)))}
-  const O=[...s.rows].sort((a,b)=>b[0]-a[0]),kt=`${s.k>0?'아래로 ':s.k<0?'위로 ':''}${n(Math.abs(s.k),1)}`+(O.length>1?`, 1차 ${n(O[0][1],1)}% → ${O.length}차 ${n(O[O.length-1][1],1)}%`:'');
-  $('gk').value=s.k;$('kt').textContent=kt;$('gk').setAttribute('aria-valuetext',kt);
-  document.querySelectorAll('#cnt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===s.rows.length));
-  $('rs').value=Math.min(100,s.r);$('rs').style.setProperty('--p',Math.min(100,s.r)+'%');
-}
-function commit(){const j=JSON.stringify(s);if(j!==last){hist.push(last);if(hist.length>50)hist.shift();last=j}try{localStorage.setItem(KEY,j)}catch(e){}$('undo').disabled=!hist.length}
-function fill(){rows();sync(1);show()}
-function done(){fill();commit()}
-
-function show(){
-  res=calc();const{fe,B,list,end,put,Q0}=res;
-  $('add').disabled=s.rows.length>=10;
-  s.rows.forEach((r,i)=>{$('k'+i).textContent='–';$('o'+i).textContent=!B?'가진 돈과 쓸 비율을 넣어주세요':!r[0]?'매수가를 넣어주세요':'비중이 0이라 사지 않습니다'});
-  list.forEach((o,k)=>{$('k'+o.i).textContent=(k+1)+'차';$('o'+o.i).innerHTML=`<b>손익분기점 ${pr(o.even)}</b> (매수가에서 ${o.even>=o.p?'+':''}${n((o.even/o.p-1)*100,1)}%)<br>${n(o.q,6)}개, 누적 ${n(o.Q,6)}개, 평단 ${pr(o.avg)}`});
-  $('used').textContent=n(B,0);$('kept').textContent=n(Math.max(0,s.b-B),0);
-  if(!end){$('say').textContent='아직 살 금액이 없습니다';$('sub').textContent='가진 돈과 쓸 비율, 매수가를 확인해 주세요.';['eqn','figs','bars','etc','need'].forEach(k=>$(k).textContent='');draw();ticker();return}
-  const even=end.even,f=list[0].p,drop=(1-end.avg/f)*100,v=end.at(s.d);
-  $('say').textContent=`다 사면 평단은 ${pr(end.avg)}입니다`;
-  $('sub').textContent=`${pr(even)} 위에서 팔면 수수료를 빼고도 이익입니다.`+(Q0?` 지금 평단 ${pr(s.ha)}에서 ${end.avg<=s.ha?n((1-end.avg/s.ha)*100,1)+'% 내려갑니다.':n((end.avg/s.ha-1)*100,1)+'% 올라갑니다.'}`:drop>.05?` 첫 매수가보다 ${n(drop,1)}% 낮은 평단입니다.`:'');
-  $('eqn').textContent=s.r>100?'가진 돈보다 많이 사는 계획입니다. 현물은 가진 돈까지만 살 수 있으니 비율을 100% 아래로 낮추세요.':'현물은 청산과 펀딩비가 없습니다.';
-  const gain=v-put;
-  $('figs').innerHTML=[['평단',pr(end.avg)],['손익분기점',pr(even)],['총 수량',n(end.Q,6)],[`${pr(s.d)}일 때 잔고`,n(v,0)],[`${pr(s.d)}일 때 손익`,`${gain>0?'+':''}${n(gain,0)} (${gain>0?'+':''}${n(gain/put*100,1)}%)`,gain<0]].map(([k,x,b])=>`<div><dt>${k}</dt><dd${b?' class="bad"':''}>${x}</dd></div>`).join('');
-  $('need').textContent=`다 산 뒤 코인에서 ${n(s.g,1)}% 수익을 내려면 ${pr(even*(1+s.g/100))}에 팔아야 합니다.`;
-  const X=list.map((o,k)=>[`${k+1}차까지만 하락했을 때의 잔고`,o.p,o.at(o.p),o.at(s.t)]),mx=Math.max(...X.flatMap(x=>[x[2],x[3]]),1),bar=(k,x,c)=>`<div class="bar ${c}"><span>${k}</span><i style="width:${Math.max(0,x/mx*100)}%"></i><b>${n(x,0)}</b></div>`;
-  $('bars').innerHTML=X.map(([k,p,x,y])=>`<h3>${k}</h3>${bar(`${pr(p)}일 때`,x,'stop')}${bar(`${pr(s.t)}일 때`,y,'')}`).join('');
-  const once=s.b-B+(B/f*(1-fe)+Q0)*s.t*(1-fe);
-  $('etc').textContent=`잔고는 남긴 현금과 코인을 모두 판 금액을 합친 값이며 수수료를 뺐습니다. 나누지 않고 첫 매수가에 한 번에 샀다면 ${pr(s.t)}에서 ${n(once,0)}입니다.`;
-  draw();ticker();
-}
-function near(){const a=res&&res.list[0];return px>0&&!!a&&px/a.p>.5&&px/a.p<2}
-function draw(){
-  const g=$('chart'),W=g.clientWidth,H=380,T=30,B=30,{list}=res;
-  if(!W||!list.length){g.innerHTML='';return}
-  const all=list.flatMap(o=>[o.p,o.avg]),hi=Math.max(...all),lo=Math.min(...all),y=v=>hi===lo?H/2:T+(hi-v)/(hi-lo)*(H-T-B-34),cw=W/list.length,bw=Math.min(cw*.72,90),tight=cw<56;
-  let h='';
-  list.forEach((o,k)=>{
-    const x=cw*k+cw/2,top=y(Math.max(o.avg,o.p)),bot=Math.max(top+4,y(Math.min(o.avg,o.p))),e=tight&&k===list.length-1,lab=!tight||!k||e,lx=e?W:!k&&tight?0:x,an=e?'end':!k&&tight?'start':'middle',big=bot-top;
-    h+=`<rect x="${x-bw/2}" y="${top}" width="${bw}" height="${big}" fill="var(--teal)"/>`;
-    if(lab)h+=`<text class="halo" x="${lx}" y="${top-8}" text-anchor="${an}">${pr(Math.max(o.avg,o.p))}</text><text class="halo" x="${lx}" y="${bot+18}" text-anchor="${an}" style="fill:var(--red)">${pr(Math.min(o.avg,o.p))}</text>`;
-    if(big>26&&bw>=40&&o.up>0)h+=`<text x="${x}" y="${top+big/2+5}" text-anchor="middle" style="fill:var(--on)">${n(o.up*100,1)}%</text>`;
-    h+=`<text x="${x}" y="${H-6}" text-anchor="middle">${k+1}${cw<34?'':'차'}</text>`;
-  });
-  g.innerHTML=h;
-}
-function ticker(){
-  if(!px)return;
-  const old=Date.now()-seen>20000;
-  $('live').className=old?'old':'';$('lp').textContent=n(px,1);$('lb').hidden=old;
-  let m=old?`연결이 끊겨 ${new Date(seen).toLocaleTimeString('ko-KR',{hour12:false})} 시세에서 멈췄습니다. 다시 연결하는 중입니다.`:'';
-  if(!old&&!near())m=res.end?'플랜 가격대가 비트코인 현재가와 많이 달라 비교하지 않습니다.':'';
-  else if(!old){
-    const up=res.list.filter(o=>o.p>px).length,nx=res.list.find(o=>o.p<=px),a=res.end.avg;
-    if(up)m+=`현재가보다 높은 지정가 주문 ${up}개는 걸자마자 체결됩니다. `;
-    if(nx)m+=`다음 매수가 ${pr(nx.p)}까지 ${n((1-nx.p/px)*100,1)}% 남았습니다. `;
-    m+=`다 샀을 때의 평단은 현재가보다 ${n(Math.abs(1-a/px)*100,1)}% ${a<=px?'낮습니다':'높습니다'}.`;
-  }
-  if($('lt').textContent!==m)$('lt').textContent=m;
-}
-let fails=0;
-async function poll(){
-  const c=new AbortController(),g=setTimeout(()=>c.abort(),8000);
-  try{const d=await(await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{signal:c.signal})).json(),p=+d.price;if(!(p>0))throw 0;px=p;seen=Date.now();fails=0;$('lr').hidden=true}catch(e){fails++}
-  clearTimeout(g);
-  if(!seen&&fails>=2){$('lt').textContent='이곳에서는 실시간 시세를 불러올 수 없습니다. 매수가는 직접 입력해 주세요. 계산은 똑같이 됩니다.';$('lr').hidden=false;return}
-  ticker();if(!fails)alarm(px);setTimeout(poll,fails?Math.min(30000,3000*fails):3000);
-}
-$('lr').onclick=()=>{fails=0;$('lr').hidden=true;$('lt').textContent='시세에 연결하는 중입니다.';poll()};
-
-function split(c,live){
-  const a=num($('g1').value),b=num($('g2').value)||a;if(!a)return;
-  s.k=+$('gk').value;s.rows=c>1?shares(Math.max(a,b),Math.min(a,b),c,s.k):[[a,100]];fill();if(!live)commit();
-}
-$('cnt').innerHTML=Array.from({length:10},(_,i)=>`<button data-n="${i+1}" aria-label="${i+1}번에 나눠 사기">${i+1}</button>`).join('');
-$('cnt').onclick=e=>{if(e.target.dataset.n)split(+e.target.dataset.n)};
-['g1','g2'].forEach(k=>$(k).onchange=()=>split(s.rows.length));
-$('gk').oninput=()=>split(s.rows.length,1);$('gk').onchange=commit;
-$('kp').onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){$('gk').value=k;split(s.rows.length)}};
-$('lb').onclick=()=>{const p=+px.toFixed(1);$('g1').value=raw(p);if(!(num($('g2').value)<p))$('g2').value=raw(+(p*.84).toPrecision(3));split(s.rows.length)};
-document.addEventListener('focusin',e=>{if(e.target.dataset.i)snap=copy(s.rows)});
-document.addEventListener('input',e=>{
-  const t=e.target,v=num(t.value),i=+t.dataset.i;
-  if(t.id==='rs')s.r=v;
-  else if(F.includes(t.id))s[t.id]=t.id==='fee'?Math.min(v,20):v;
-  else if(t.dataset.c==='p')s.rows[i][0]=v;
-  else if(t.dataset.c==='a'){const A=s.rows.map((r,j)=>j===i?v:s.b*s.r/100*r[1]/100),T=sum(A);if(T&&s.b){s.rows.forEach((r,j)=>r[1]=A[j]/T*100);s.r=T/s.b*100}else s.r=0}
-  else if(t.dataset.c==='c'){const c=s.rows.length>1?Math.min(v,100):100,b=snap||s.rows,rest=sum(b.map((r,j)=>j===i?0:r[1]));s.rows.forEach((r,j)=>r[1]=j===i?c:rest?b[j][1]/rest*(100-c):(100-c)/(b.length-1))}
-  else return;
-  sync();show();
-});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='rs'||F.includes(t.id)||t.dataset.i){if(t.dataset.i)snap=copy(s.rows);sync(1);commit()}});
-$('rows').onclick=e=>{const d=e.target.dataset.del;if(d===undefined||s.rows.length<2)return;s.rows.splice(d,1);const T=sum(s.rows.map(r=>r[1]));s.rows.forEach(r=>r[1]=T?r[1]/T*100:100/s.rows.length);done()};
-$('add').onclick=()=>{const r=s.rows,a=r[r.length-1],b=r[r.length-2],c=100/(r.length+1);r.forEach(x=>x[1]*=1-c/100);r.push([b&&b[0]>a[0]&&2*a[0]>b[0]?+(2*a[0]-b[0]).toPrecision(6):+(a[0]*.96).toPrecision(5),c]);done();$('p'+(r.length-1)).focus()};
-$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();s=JSON.parse(last);done()};
-$('reset').onclick=()=>{s=demo();done()};
-$('copy').onclick=async()=>{
-  const b=$('copy'),t=res.list.map((o,k)=>`${k+1}차 ${pr(o.p)}에 ${n(o.a,2)}어치 (${n(o.q,6)}개), 평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}`).join('\n');
-  try{await navigator.clipboard.writeText(`현물 분할 매수, 쓰는 돈 ${n(res.B,2)}\n${t}`);b.textContent='복사했습니다'}catch(e){b.textContent='복사가 막혀 있습니다'}
-  setTimeout(()=>b.textContent='플랜 복사',1800);
-};
-if(s.hq)$('own').open=true;
-const alarm=makeAlerts({key:'spotcalc-alert',ready:()=>{const a=res&&res.list[0];return px>0&&!!a&&px>a.p*.3&&px<Math.max(a.p*2,s.t*1.2)},groups:[['b','매수가',true],['e','손익분기점',false],['t','목표 가격',true]],levels:low=>{
-  const L=res.list,got=L.filter(o=>o.p>=low).pop();if(!res.end)return[];
-  const a=L.map((o,k)=>({g:'b',dir:-1,p:o.p,name:`${k+1}차 매수가`,body:`${k+1}차까지 사면 평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}입니다.`}));
-  if(got)a.push({g:'e',dir:1,p:got.even,name:`${L.indexOf(got)+1}차까지의 손익분기점`,body:'이 위에서 팔면 수수료를 빼고도 이익입니다.'});
-  a.push({g:'t',dir:1,p:s.t,name:'목표가',body:'정해 둔 목표 가격입니다.'});
-  return a;
-}});
-done();poll();setInterval(ticker,3000);
-const ro=new ResizeObserver(draw);ro.observe($('chart'));
-}
-</script>
+<script src="spot.js"></script>
 </body>
 </html>

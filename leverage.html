@@ -1,12 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>설정 배율과 실제 배율의 차이</title>
-<meta name="description" content="거래소에서 설정한 배율과 실제로 감당하는 배율이 왜 다른지, 증거금 비율과 어떤 관계인지 설명합니다.">
+<title>Exchange Leverage vs Effective Leverage Explained</title>
+<meta name="description" content="Why the leverage you set on an exchange differs from the leverage you actually carry, and how both relate to your margin ratio.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://btccalculator.co.kr/leverage.html">
+<link rel="alternate" hreflang="en" href="https://btccalculator.co.kr/leverage.html">
+<link rel="alternate" hreflang="ko" href="https://btccalculator.co.kr/leverage-ko.html">
+<link rel="alternate" hreflang="x-default" href="https://btccalculator.co.kr/leverage.html">
+<script src="lang.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-N0FPC0QQRN"></script>
 <script>
 window['ga-disable-G-N0FPC0QQRN']=!/^https/.test(location.protocol);
@@ -18,40 +23,41 @@ gtag('config','G-N0FPC0QQRN',{allow_google_signals:false,allow_ad_personalizatio
 </head>
 <body>
 <header class="band deep">
-<nav><a href="index.html">분할 매수 계산기</a><div><a href="index.html">선물</a><a href="spot.html">현물</a><a href="liquidation.html">청산가</a><a href="leverage.html">실제 배율</a><a href="funding.html">펀딩비</a></div></nav>
-<h1>설정 배율과 실제 배율의 차이</h1>
-<p>설정 배율은 살 수 있는 한도이고, 실제 배율은 지금까지 산 양입니다. 위험을 정하는 것은 실제 배율입니다.</p>
+<div class="lang"><span>Language</span><a href="leverage.html" lang="en" hreflang="en" data-lang="en" aria-current="true">English</a><a href="leverage-ko.html" lang="ko" hreflang="ko" data-lang="ko">한국어</a></div>
+<nav><a href="index.html">DCA calculator</a><div><a href="index.html">Futures</a><a href="spot.html">Spot</a><a href="liquidation.html">Liquidation</a><a href="leverage.html">Leverage</a><a href="funding.html">Funding</a></div></nav>
+<h1>Exchange leverage vs effective leverage</h1>
+<p>Exchange leverage is the limit on what you can buy. Effective leverage is how much you have bought so far, and that is what sets your risk.</p>
 </header>
 <main class="band">
-<h2>카드 한도와 사용 금액의 차이와 같습니다</h2>
-<p>신용카드 한도가 2,000만 원이어도 50만 원만 썼다면 갚을 돈은 50만 원입니다. 선물도 같습니다. 배율을 25배로 설정해도 지갑 잔고만큼만 샀다면 실제 배율은 1배입니다.</p>
-<div class="box"><p><b>실제 배율 = 산 총금액 ÷ 지갑 잔고</b></p><p><b>실제 배율 = 증거금 비율 × 설정 배율</b></p></div>
-<h2>증거금 비율에 따라 실제 배율이 바뀝니다</h2>
-<p>지갑에 2,000 USDT가 있고 거래소 배율을 10배로 설정한 경우입니다.</p>
-<table><thead><tr><th>증거금 비율</th><th>산 총금액</th><th>실제 배율</th><th>1% 하락 시 손실</th></tr></thead><tbody>
-<tr><td>25%</td><td>5,000</td><td>2.5배</td><td>50</td></tr>
-<tr><td>50%</td><td>10,000</td><td>5배</td><td>100</td></tr>
-<tr><td>100%</td><td>20,000</td><td>10배</td><td>200</td></tr>
+<h2>Think of a credit card limit and what you spent</h2>
+<p>If your card limit is $20,000 and you spend $500, you owe $500. Futures work the same way. Even with leverage set to 25x, if you only buy as much as your wallet balance, your effective leverage is 1x.</p>
+<div class="box"><p><b>Effective leverage = position size ÷ wallet balance</b></p><p><b>Effective leverage = margin ratio × exchange leverage</b></p></div>
+<h2>Effective leverage moves with the margin ratio</h2>
+<p>This example uses a 2,000 USDT wallet with exchange leverage set to 10x.</p>
+<table><thead><tr><th>Margin ratio</th><th>Position size</th><th>Effective leverage</th><th>Loss on a 1% drop</th></tr></thead><tbody>
+<tr><td>25%</td><td>5,000</td><td>2.5x</td><td>50</td></tr>
+<tr><td>50%</td><td>10,000</td><td>5x</td><td>100</td></tr>
+<tr><td>100%</td><td>20,000</td><td>10x</td><td>200</td></tr>
 </tbody></table>
-<h2>같은 양을 사면 설정 배율이 달라도 청산가는 같습니다</h2>
-<p>크로스 마진에서 2,000 USDT로 비트코인 10,000 USDT어치를 50,000에 샀을 때입니다.</p>
-<table><thead><tr><th>설정 배율</th><th>묶이는 증거금</th><th>청산가</th></tr></thead><tbody>
-<tr><td>5배</td><td>2,000</td><td>약 40,161</td></tr>
-<tr><td>10배</td><td>1,000</td><td>약 40,161</td></tr>
-<tr><td>20배</td><td>500</td><td>약 40,161</td></tr>
-<tr><td>50배</td><td>200</td><td>약 40,161</td></tr>
+<h2>Same position, same liquidation price, whatever the setting</h2>
+<p>With cross margin, suppose you use a 2,000 USDT wallet to buy 10,000 USDT of Bitcoin at 50,000.</p>
+<table><thead><tr><th>Exchange leverage</th><th>Margin locked</th><th>Liquidation price</th></tr></thead><tbody>
+<tr><td>5x</td><td>2,000</td><td>about 40,161</td></tr>
+<tr><td>10x</td><td>1,000</td><td>about 40,161</td></tr>
+<tr><td>20x</td><td>500</td><td>about 40,161</td></tr>
+<tr><td>50x</td><td>200</td><td>about 40,161</td></tr>
 </tbody></table>
-<p>달라지는 것은 묶이는 증거금뿐입니다. 남는 돈은 쓸 수 있는 여윳돈처럼 보이지만, 손실을 받아주는 방어용 돈이기도 합니다. 그 돈으로 더 사면 그때부터 청산가가 올라갑니다.</p>
-<p>격리 마진은 다릅니다. 묶인 증거금만으로 버티기 때문에 설정 배율이 높을수록 청산가가 가까워집니다.</p>
-<h2>분할 매수에서는 증거금이 모자랄 수 있습니다</h2>
-<p>가격이 떨어지는 동안 먼저 산 물량에서 손실이 나면, 다음 주문에 쓸 수 있는 돈이 줄어듭니다. 설정 배율이 낮으면 청산까지 여유가 있어도 마지막 주문이 거절될 수 있습니다. 주문을 걸기 전에 마지막 차수까지 증거금이 충분한지 확인해야 합니다.</p>
-<h2>비율(%) 버튼은 조심해서 쓰세요</h2>
-<p>거래소 주문창의 100% 버튼은 보통 설정 배율까지 꽉 채워서 삽니다. 25배로 설정하고 100%를 누르면 실제 배율도 25배 가까이 됩니다. 나눠 살 계획이라면 수량을 직접 입력하는 편이 안전합니다.</p>
-<p><a class="go" href="index.html">증거금 비율 조절해 보기</a></p>
+<p>Only the locked margin changes. The rest looks like spare money, but it is also the buffer that absorbs your losses. If you use it to buy more, your liquidation price starts to rise.</p>
+<p>Isolated margin is different. Only the locked margin absorbs losses, so higher exchange leverage brings the liquidation price closer.</p>
+<h2>You can run short of margin when buying in steps</h2>
+<p>As price falls, losses on your earlier buys shrink the money available for the next order. With low exchange leverage, the last order can be rejected even when you are still far from liquidation. Before placing orders, check that you have enough margin through the last buy.</p>
+<h2>Be careful with the percentage buttons</h2>
+<p>The 100% button on an order form usually buys up to your full exchange leverage. Set 25x and press 100%, and your effective leverage is close to 25x. If you plan to buy in steps, it is safer to type the quantity yourself.</p>
+<p><a class="go" href="index.html">Try different margin ratios</a></p>
 </main>
 <footer class="band deep">
-<p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
-<nav><div><a href="index.html">선물 계산기</a><a href="spot.html">현물 계산기</a><a href="about.html">소개와 문의</a><a href="privacy.html">개인정보처리방침</a></div></nav>
+<p>The articles and calculations on this site are for information only and are not investment advice.</p>
+<nav><div><a href="index.html">Futures calculator</a><a href="spot.html">Spot calculator</a><a href="about.html">About and contact</a><a href="privacy.html">Privacy policy</a></div></nav>
 </footer>
 </body>
 </html>
