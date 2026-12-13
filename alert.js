@@ -1,0 +1,82 @@
+// 선물/현물 계산기가 함께 쓰는 가격 알림. 페이지가 열려 있는 동안만 동작한다.
+// groups: [[id, 이름, 처음 켜짐]], levels(low): [{g 그룹, dir -1 하락 도달 / 1 상승 도달, p 가격, name, body}], ready(): 플랜이 비트코인 가격대인지
+function makeAlerts({key,groups,levels,ready}){
+  const $=id=>document.getElementById(id),TOPIC='alert-topic',f=v=>v.toLocaleString('en-US',{maximumFractionDigits:v>=1000?0:v>=1?2:6});
+  const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const o=get(key,{}),st={on:o.on===true,phone:o.phone===true,g:{},armed:o.armed&&typeof o.armed==='object'?o.armed:{},low:o.low>0?o.low:0,log:Array.isArray(o.log)?o.log.filter(x=>typeof x==='string').slice(0,8):[]};
+  groups.forEach(([id,,d])=>st.g[id]=typeof o.g?.[id]==='boolean'?o.g[id]:d);
+  let saved='',px=0,topic=get(TOPIC,'');
+  if(!/^plan-[a-z0-9]{16}$/.test(topic)){topic='plan-'+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');put(TOPIC,topic)}
+  const save=()=>{const j=JSON.stringify(st);if(j!==saved){saved=j;put(key,st)}};
+
+  $('alert').innerHTML=`<h2>가격에 닿으면 알려드립니다</h2>
+<p><b>이 페이지를 켜 둔 동안만 울립니다.</b> 창을 닫거나 컴퓨터가 절전에 들어가면 멈추고, 다시 열면 그 사이에 지나가서 아직 그 너머에 있는 가격을 알려줍니다.</p>
+<div class="checks">${groups.map(([id,t])=>`<label><input type="checkbox" id="ag-${id}"${st.g[id]?' checked':''}>${t}</label>`).join('')}</div>
+<div class="acts"><button id="aon" class="go"></button><button id="atest">시험 알림 보내기</button></div>
+<p id="ast" role="status"></p>
+<div class="checks"><label><input type="checkbox" id="aph"${st.phone?' checked':''}>휴대폰으로도 받기</label></div>
+<div id="aphone"><ol><li>휴대폰에 무료 앱 <b>ntfy</b>를 설치합니다. 가입은 필요 없습니다.</li><li>앱에서 +를 누르고 아래 이름을 그대로 넣어 구독합니다.<br><code id="atopic">${topic}</code> <button id="acopy">이름 복사</button></li><li>위의 시험 알림 보내기를 눌러 휴대폰에 오는지 확인합니다.</li></ol>
+<p class="soft">알림 문구(차수와 가격)가 외부 서비스인 ntfy.sh를 거쳐 전달됩니다. 이름을 아는 사람은 알림을 볼 수 있으니 공유하지 마세요. 보유 금액은 보내지 않습니다.</p></div>
+<ul id="alog" class="soft"></ul>
+<h3>자동으로 사고팔고 싶다면</h3>
+<p>이 사이트는 주문을 대신 넣지 않습니다. 거래소에 지정가 매수와 익절·손절 주문을 미리 걸어 두면 이 페이지나 휴대폰이 꺼져 있어도 거래소가 체결합니다. 차수가 체결될 때마다 손익분기점이 바뀌니 익절 주문의 가격과 수량도 확인하세요.</p>`;
+
+  function log(t){st.log.unshift(`${new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})} ${t}`);st.log.length=Math.min(8,st.log.length);save();$('alog').replaceChildren(...st.log.map(x=>{const l=document.createElement('li');l.textContent=x;return l}))}
+  async function send(title,body){
+    log(title);
+    let pc=false;
+    // 안드로이드 크롬은 이 방식의 알림을 막아 오류를 낸다
+    try{if(window.Notification&&Notification.permission==='granted'){new Notification(title,{body});pc=true}}catch(e){}
+    if(!st.phone)return{pc};
+    try{const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic,title,message:body,priority:4})});if(!r.ok)throw 0;return{pc,phone:true}}
+    catch(e){log(`휴대폰 전송 실패: ${title}`);return{pc,phone:false}}
+  }
+  const active=()=>levels(st.low||px).filter(l=>st.g[l.g]&&l.p>0);
+  function status(){
+    $('aon').textContent=st.on?'알림 끄기':'알림 켜기';$('aon').setAttribute('aria-pressed',st.on);$('aphone').hidden=!st.phone;
+    let m='알림이 꺼져 있습니다.';
+    if(st.on){
+      if(!px)m='알림을 켰지만 아직 실시간 시세를 받지 못했습니다. 시세가 연결되면 시작합니다.';
+      else if(!ready())m='플랜 가격대가 비트코인 현재가와 많이 달라 알림을 쉬고 있습니다.';
+      else{
+        const L=active().filter(l=>(px-l.p)*l.dir<0),dn=L.filter(l=>l.dir<0).sort((a,b)=>b.p-a.p)[0],up=L.filter(l=>l.dir>0).sort((a,b)=>a.p-b.p)[0];
+        m=L.length?`가격 ${L.length}개를 지켜보고 있습니다.${dn?` 내려가면 ${f(dn.p)} (${dn.name})`:''}${dn&&up?',':''}${up?` 올라가면 ${f(up.p)} (${up.name})`:''}${dn||up?'에서 울립니다.':''}`:'지켜볼 가격이 없습니다. 알림 종류와 플랜을 확인하세요.';
+      }
+      const p=window.Notification?Notification.permission:'';
+      if(p!=='granted')m+=st.phone?' 이 브라우저의 알림은 막혀 있어 휴대폰으로만 보냅니다.':' 이 브라우저에서 알림이 허용되지 않아 화면 아래 기록에만 남습니다. 브라우저 설정에서 알림을 허용하거나 휴대폰 알림을 쓰세요.';
+    }
+    if($('ast').textContent!==m)$('ast').textContent=m;
+  }
+  // 닿지 않은 쪽에 있던 가격만 대기시키고, 한 번 울린 가격은 0.5% 넘게 되돌아가야 다시 대기한다
+  function check(p){
+    if(p>0)px=p;
+    if(st.on&&px&&ready()){
+      st.low=Math.min(st.low||px,px);
+      const next={},fire=[];
+      active().forEach(l=>{
+        const k=l.g+l.dir+l.p,hit=(px-l.p)*l.dir>=0,was=st.armed[k];
+        if(hit&&was)fire.push(l);
+        next[k]=!hit&&(was!==false||(l.p-px)*l.dir>l.p*.005);
+      });
+      st.armed=next;save();
+      fire.forEach(l=>send(`${l.name} ${f(l.p)} 도달`,`현재가 ${f(px)}. ${l.body}`));
+    }
+    status();
+  }
+  $('aon').onclick=async()=>{
+    st.on=!st.on;st.armed={};st.low=0;save();
+    if(st.on&&window.Notification&&Notification.permission==='default')try{await Notification.requestPermission()}catch(e){}
+    check();
+  };
+  $('atest').onclick=async()=>{
+    if(window.Notification&&Notification.permission==='default')try{await Notification.requestPermission()}catch(e){}
+    const b=$('atest');b.disabled=true;const r=await send('시험 알림','이 알림이 보이면 준비가 끝났습니다.');b.disabled=false;
+    b.textContent=r.phone===false?'휴대폰 전송 실패':r.pc||r.phone?'보냈습니다':'기록에만 남겼습니다';setTimeout(()=>b.textContent='시험 알림 보내기',2500);status();
+  };
+  groups.forEach(([id])=>$('ag-'+id).onchange=e=>{st.g[id]=e.target.checked;save();check()});
+  $('aph').onchange=e=>{st.phone=e.target.checked;save();status()};
+  $('acopy').onclick=async()=>{const b=$('acopy');try{await navigator.clipboard.writeText(topic);b.textContent='복사했습니다'}catch(e){b.textContent='길게 눌러 복사하세요'}setTimeout(()=>b.textContent='이름 복사',1800)};
+  $('alog').replaceChildren(...st.log.map(x=>{const l=document.createElement('li');l.textContent=x;return l}));
+  status();
+  return check;
+}
