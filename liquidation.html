@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>청산가는 어떻게 정해지나</title>
+<meta name="description" content="코인 선물에서 청산이 무엇인지, 청산가를 정하는 것이 무엇인지 숫자 예시로 설명합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="band deep">
+<nav><a href="index.html">분할 매수 계산기</a><div><a href="index.html">선물</a><a href="spot.html">현물</a><a href="liquidation.html">청산가</a><a href="leverage.html">실제 배율</a><a href="funding.html">펀딩비</a></div></nav>
+<h1>청산가는 어떻게 정해지나</h1>
+<p>청산가를 정하는 것은 거래소 화면의 배율 숫자가 아니라, 가진 돈에 비해 얼마나 많이 샀는지입니다.</p>
+</header>
+<main class="band">
+<h2>청산은 거래소가 포지션을 강제로 닫는 것입니다</h2>
+<p>선물은 가진 돈보다 큰 금액을 살 수 있습니다. 대신 손실이 커져서 남은 돈이 최소 기준 아래로 내려가면, 거래소가 포지션을 강제로 정리합니다. 이 최소 기준이 <b>유지증거금</b>이고, 그때의 가격이 <b>청산가</b>입니다.</p>
+<h2>많이 살수록 조금만 떨어져도 청산됩니다</h2>
+<figure>
+<div class="bar"><span>2배</span><i style="width:100%"></i><b>49.8%</b></div>
+<div class="bar"><span>5배</span><i style="width:39.6%"></i><b>19.7%</b></div>
+<div class="bar"><span>10배</span><i style="width:19.3%"></i><b>9.6%</b></div>
+<div class="bar bad"><span>20배</span><i style="width:9.2%"></i><b>4.6%</b></div>
+<div class="bar bad"><span>50배</span><i style="width:3.2%"></i><b>1.6%</b></div>
+<figcaption>실제 배율별로 청산까지 버틸 수 있는 하락폭. 크로스 마진 롱, 유지증거금률 0.4%, 수수료와 펀딩비 제외.</figcaption>
+</figure>
+<p>비트코인은 하루에 몇 %씩 움직이는 일이 드물지 않습니다. 실제 배율이 20배를 넘으면 방향을 맞혀도 중간의 흔들림에 청산될 수 있습니다.</p>
+<h2>직접 계산해 보기</h2>
+<p>크로스 마진 롱 포지션 하나만 있을 때의 공식은 이렇습니다.</p>
+<div class="box"><p><b>청산가 = (산 총금액 − 지갑 잔고) ÷ (수량 × (1 − 유지증거금률))</b></p></div>
+<p>지갑에 1,000 USDT가 있고 비트코인을 50,000에 0.1개 샀다면 산 총금액은 5,000 USDT입니다.</p>
+<p>(5,000 − 1,000) ÷ (0.1 × 0.996) = <b>약 40,161</b></p>
+<p>즉 50,000에서 약 19.7% 떨어지면 청산입니다. 계산 결과가 0 이하라면 가격이 0이 되기 전에는 청산되지 않는다는 뜻입니다.</p>
+<h2>크로스와 격리는 버티는 돈이 다릅니다</h2>
+<table class="txt"><thead><tr><th></th><th>크로스(교차)</th><th>격리</th></tr></thead><tbody>
+<tr><td>버티는 돈</td><td>선물 지갑 전체</td><td>그 포지션에 넣은 증거금</td></tr>
+<tr><td>청산 시점</td><td>비교적 늦음</td><td>비교적 빠름</td></tr>
+<tr><td>청산되면 잃는 돈</td><td>선물 지갑의 거의 전부</td><td>넣은 증거금</td></tr>
+</tbody></table>
+<p>크로스는 오래 버티는 대신 한 번에 모두 잃을 수 있고, 격리는 빨리 청산되는 대신 손실이 정해져 있습니다.</p>
+<h2>실제 청산가가 계산과 다른 이유</h2>
+<ul>
+<li>포지션이 커지면 거래소가 유지증거금률을 올립니다.</li>
+<li>거래 수수료와 펀딩비가 지갑에서 빠져나갑니다.</li>
+<li>같은 지갑의 다른 포지션에서 손실이 나면 버틸 돈이 줄어듭니다.</li>
+<li>청산은 보통 마지막 체결가가 아니라 <b>시장 평균가(Mark Price)</b>를 기준으로 합니다.</li>
+</ul>
+<p>그래서 주문한 뒤에는 거래소 화면에 나오는 청산가를 기준으로 확인해야 합니다.</p>
+<p><a class="go" href="index.html">내 주문으로 청산가 계산하기</a></p>
+</main>
+<footer class="band deep">
+<p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
+<nav><div><a href="index.html">선물 계산기</a><a href="spot.html">현물 계산기</a><a href="about.html">소개와 문의</a><a href="privacy.html">개인정보처리방침</a></div></nav>
+</footer>
+</body>
+</html>
