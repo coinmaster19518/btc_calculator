@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>소개와 문의</title>
+<meta name="description" content="분할 매수 청산가 계산기를 만든 이유와 계산 범위, 문의 방법을 안내합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="band deep">
+<nav><a href="index.html">분할 매수 계산기</a><div><a href="index.html">선물</a><a href="spot.html">현물</a><a href="liquidation.html">청산가</a><a href="leverage.html">실제 배율</a><a href="funding.html">펀딩비</a></div></nav>
+<h1>소개와 문의</h1>
+<p>코인 선물을 나눠 살 때 어디까지 버틸 수 있는지 미리 확인하는 무료 계산기입니다.</p>
+</header>
+<main class="band">
+<h2>왜 만들었나</h2>
+<p>거래소 화면은 이미 산 포지션의 청산가는 보여주지만, 앞으로 여러 번 나눠 사면 청산가가 어떻게 바뀌는지는 한눈에 보기 어렵습니다. 이 계산기는 주문을 걸기 전에 차수별 평단, 실제 배율, 청산가를 확인하려고 만들었습니다.</p>
+<h2>계산할 수 있는 것</h2>
+<ul>
+<li>USDT로 정산하는 선물의 크로스 마진 롱 포지션 하나</li>
+<li>현물 분할 매수의 평단, 본전 가격, 목표가 잔고와 물타기</li>
+<li>최대 10번까지의 분할 매수와 증거금 비율 조절</li>
+<li>선물의 하락, 손절, 목표가 잔고와 펀딩비</li>
+</ul>
+<h2>계산할 수 없는 것</h2>
+<ul>
+<li>격리 마진과 숏 포지션</li>
+<li>같은 지갑에 다른 포지션이 있는 경우</li>
+<li>거래소마다 다른 구간별 유지증거금률의 자동 적용</li>
+</ul>
+<h2>책임의 한계</h2>
+<p>이 사이트는 특정 거래를 권유하지 않으며, 거래소나 투자자문업자가 운영하는 곳이 아닙니다. 결과는 입력한 값과 가정에 따른 계산이고 실제 거래 결과와 다를 수 있습니다. 투자 판단과 그 결과는 이용자 본인에게 있습니다.</p>
+<h2>문의</h2>
+<p>계산이 틀렸거나 고칠 점이 있으면 알려주세요.</p>
+<p>운영자: <b>coinmaster</b><br>이메일: <a href="mailto:kuj19518@naver.com">kuj19518@naver.com</a></p>
+</main>
+<footer class="band deep">
+<p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
+<nav><div><a href="index.html">선물 계산기</a><a href="spot.html">현물 계산기</a><a href="about.html">소개와 문의</a><a href="privacy.html">개인정보처리방침</a></div></nav>
+</footer>
+</body>
+</html>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1718);--ink:light-dark(#14201f,#ecf3f2);--soft:light-dark(#50605f,#a9bab8);--field:light-dark(#ffffff,#182324);--line:light-dark(#c3cfcd,#3a4b4b);--teal:light-dark(#0d7680,#45b0ba);--red:light-dark(#b3123f,#ff7d9c);--on:light-dark(#ffffff,#0f1718);--grey:light-dark(#ccd6d4,#3a4848);--tint:light-dark(#e3f1f1,#17302f);--deep:#0b3f45;--coral:#ffb3a1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin","Noto Sans KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1240px)/2),4vw)}
+h1{font-size:clamp(32px,4.2vw,50px);line-height:1.15;font-weight:800;margin:6px 0}
+h2{font-size:28px;line-height:1.15;font-weight:800;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:65ch}
+.soft{color:var(--soft);font-size:14px}
+nav{display:flex;gap:4px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,40px)}
+nav div{display:flex;overflow-x:auto;gap:18px}
+nav a{color:#fff;text-decoration:none;font-size:15px;padding:10px 0;flex:none}nav a:hover{text-decoration:underline}
+.deep{background:var(--deep);color:#fff;padding-top:14px}
+.deep .soft{color:#cfe3e3}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:860px){.hero{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:center}}
+#say{font-size:clamp(27px,3.4vw,40px);line-height:1.1;font-weight:800;margin:0 0 10px}
+#cross{background:#ffb3a1;color:#4a0a1c;padding:12px 16px;border-radius:4px;margin-bottom:18px;max-width:none;font-size:15px;line-height:1.45}#cross b{display:block;font-size:clamp(20px,2vw,24px);font-weight:800;line-height:1.3}
+#sub{font-size:17px}
+#live{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;border-block:1px solid #2f7c83;padding:12px 0;margin-bottom:clamp(20px,3vw,36px)}
+#live b{display:block;font-size:30px;line-height:1.15;font-weight:800}#live.old b{opacity:.5}
+#live p{flex:1 1 260px;margin:0;font-size:15px}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-size:14px;display:block}
+input,select,button{font:inherit;min-height:44px;border-radius:4px}
+input,select{display:block;width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);padding:8px 10px}
+button{background:none;color:inherit;border:1px solid currentColor;padding:8px 14px;cursor:pointer}
+button.go{background:var(--teal);border-color:var(--teal);color:var(--on);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}.deep :focus-visible{outline-color:var(--coral)}
+.ratio{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:22px 0 4px}
+.ratio label{font-size:17px;font-weight:600}
+.ratio span{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:800}
+.ratio input{width:104px;font-size:24px;font-weight:800;text-align:right}
+#rs{appearance:none;-webkit-appearance:none;border:0;padding:0;height:44px;min-height:44px;border-radius:4px;cursor:ew-resize;background:linear-gradient(90deg,var(--coral) var(--p,50%),#2f7c83 var(--p,50%))}
+#rs::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:56px;border-radius:3px;background:#fff;border:2px solid var(--deep)}
+#rs::-moz-range-thumb{width:14px;height:54px;border-radius:3px;background:#fff;border:2px solid var(--deep)}
+.split{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:15px}
+.split b{display:block;font-size:20px}.split span:last-child{text-align:right}
+#eqn{margin:14px 0 0;font-size:15px}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}
+@media(min-width:1000px){.main{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}}
+svg{display:block;width:100%;height:380px}
+svg text{font:600 14px "Libre Franklin","Noto Sans KR",sans-serif;fill:var(--ink)}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 20px;border-top:2px solid var(--ink);padding-top:12px;margin:14px 0 0}
+.figs dt{font-size:14px;color:var(--soft)}
+.figs dd{margin:0;font-size:24px;font-weight:800;line-height:1.25}
+.bad{color:var(--red)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.row{display:grid;grid-template-columns:34px minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 32px;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row output{grid-column:2/-1;font-size:14px;color:var(--soft)}
+.row button{padding:0;border-color:transparent;font-size:20px}
+.head{border:0;padding:0;font-size:14px;color:var(--soft)}
+.lean{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;align-items:baseline}.lean label{font-size:16px;font-weight:600}.lean output{font-size:14px}
+#gk{appearance:none;-webkit-appearance:none;border:0;padding:0;background:linear-gradient(90deg,var(--grey) calc(50% - 1px),var(--ink) calc(50% - 1px) calc(50% + 1px),var(--grey) calc(50% + 1px)) center/100% 12px no-repeat;cursor:ew-resize}
+#gk::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:40px;border-radius:3px;background:var(--teal);border:2px solid var(--bg)}
+#gk::-moz-range-thumb{width:16px;height:38px;border-radius:3px;background:var(--teal);border:2px solid var(--bg)}
+#kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 14px}#kp button{padding:0 4px;font-size:14px;border-color:var(--line)}
+#cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px}@media(max-width:600px){#cnt{grid-template-columns:repeat(5,minmax(0,1fr))}}#cnt button{padding:0;border-color:var(--line)}#cnt [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on);font-weight:800}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+#warn{margin:0;padding:0;list-style:none}
+#warn li{background:#ffd9cf;color:#5c0a22;padding:10px 14px;margin-top:10px;border-radius:4px;font-size:15px}
+#warn .fix{background:none;padding:0}#warn .fix button{background:#fff;color:#0b3f45;border-color:#fff;font-weight:600}
+.tint{background:var(--tint)}
+.find{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0 22px}.find label{width:200px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:14px;font-weight:600;color:var(--soft);border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left;font-weight:800}
+tr.now td{background:var(--teal);color:var(--on)}tr.now .bad{color:inherit}
+td button{min-height:36px;padding:4px 12px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;gap:10px;align-items:center;margin:8px 0}
+.bar i{display:block;height:26px;background:var(--teal);min-width:2px}
+.bar.spot i{background:var(--grey)}.bar.stop i{background:var(--red)}
+.bar b{text-align:right}#bars h3{margin-top:20px}
+#plans{list-style:none;margin:16px 0 0;padding:0}
+#plans li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#plans span{flex:1 1 220px;overflow-wrap:anywhere}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 48px;margin-top:20px}.notes p{margin:0}
+.more{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.more a{display:block;padding:14px 0;border-bottom:1px solid var(--line);color:var(--teal);font-size:18px;font-weight:600;text-decoration:none}.more a:hover{text-decoration:underline}
+.links a{color:#fff;display:inline-block;padding:8px 16px 8px 0}
+footer{font-size:14px}footer p:last-child{margin:0}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack tr.now{background:var(--teal);padding-inline:10px}.stack td{display:flex;justify-content:space-between;align-items:center;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:400}}
+.mode{display:inline-flex;border:1px solid #fff;border-radius:4px;overflow:hidden;margin-bottom:20px}
+.mode a{color:#fff;text-decoration:none;padding:10px 18px;font-weight:600}.mode [aria-current]{background:#fff;color:#0b3f45}
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>펀딩비가 청산가를 끌어올립니다</title>
+<meta name="description" content="무기한 선물의 펀딩비가 무엇인지, 오래 들고 있을 때 얼마나 나가고 청산가에 어떤 영향을 주는지 설명합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="band deep">
+<nav><a href="index.html">분할 매수 계산기</a><div><a href="index.html">선물</a><a href="spot.html">현물</a><a href="liquidation.html">청산가</a><a href="leverage.html">실제 배율</a><a href="funding.html">펀딩비</a></div></nav>
+<h1>펀딩비가 청산가를 끌어올립니다</h1>
+<p>가격이 그대로여도 무기한 선물을 오래 들고 있으면 지갑이 줄고, 그만큼 청산가가 올라올 수 있습니다.</p>
+</header>
+<main class="band">
+<h2>롱과 숏이 서로 주고받는 돈입니다</h2>
+<p>무기한 선물은 만기가 없습니다. 그래서 현물 가격과 너무 벌어지지 않도록 롱과 숏이 정해진 시간마다 돈을 주고받는데, 이것이 펀딩비입니다.</p>
+<ul>
+<li><b>펀딩비가 양수:</b> 롱이 숏에게 냅니다. 사려는 사람이 많을 때 자주 나타납니다.</li>
+<li><b>펀딩비가 음수:</b> 숏이 롱에게 냅니다.</li>
+</ul>
+<p>보통 8시간마다 정산하지만 상품과 시장 상황에 따라 간격이 짧아지기도 합니다.</p>
+<h2>증거금이 아니라 산 총금액에 붙습니다</h2>
+<div class="box"><p><b>한 번에 내는 펀딩비 = 포지션 금액 × 펀딩비율</b></p></div>
+<p>10,000 USDT어치를 30일 동안 들고 있을 때 내는 금액입니다. 펀딩비율이 계속 같다고 가정했습니다.</p>
+<figure>
+<div class="bar"><span>0.005%</span><i style="width:10%"></i><b>45</b></div>
+<div class="bar"><span>0.01%</span><i style="width:20%"></i><b>90</b></div>
+<div class="bar bad"><span>0.03%</span><i style="width:60%"></i><b>270</b></div>
+<div class="bar bad"><span>0.05%</span><i style="width:100%"></i><b>450</b></div>
+<figcaption>8시간당 펀딩비율별 30일 합계(USDT).</figcaption>
+</figure>
+<p>실제 배율이 5배라면 지갑에는 2,000 USDT만 있습니다. 0.01%로도 30일에 지갑의 4.5%가 나가는 셈입니다.</p>
+<h2>낸 만큼 청산가가 올라옵니다</h2>
+<p>2,000 USDT로 비트코인 10,000 USDT어치를 50,000에 사고, 펀딩비율이 8시간당 0.01%로 유지된다고 가정했습니다.</p>
+<table><thead><tr><th>보유 기간</th><th>낸 펀딩비</th><th>청산가</th></tr></thead><tbody>
+<tr><td>처음</td><td>0</td><td>약 40,161</td></tr>
+<tr><td>30일</td><td>90</td><td>약 40,612</td></tr>
+<tr><td>90일</td><td>270</td><td>약 41,516</td></tr>
+<tr><td>180일</td><td>540</td><td>약 42,871</td></tr>
+<tr><td>1년</td><td>1,095</td><td>약 45,658</td></tr>
+</tbody></table>
+<p>처음에는 19.7% 하락까지 버틸 수 있었지만, 1년 뒤에는 8.7%만 떨어져도 청산됩니다.</p>
+<h2>오래 들고 갈 계획이라면</h2>
+<ul>
+<li>청산가를 계산할 때 보유 기간만큼의 펀딩비를 미리 빼고 봅니다.</li>
+<li>펀딩비율은 계속 바뀌므로 거래소 화면에서 자주 확인합니다.</li>
+<li>현물에는 펀딩비와 청산이 없습니다. 기간이 길수록 이 차이가 커집니다.</li>
+</ul>
+<p><a class="go" href="index.html">내 플랜의 펀딩비 확인하기</a></p>
+</main>
+<footer class="band deep">
+<p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
+<nav><div><a href="index.html">선물 계산기</a><a href="spot.html">현물 계산기</a><a href="about.html">소개와 문의</a><a href="privacy.html">개인정보처리방침</a></div></nav>
+</footer>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>분할 매수 청산가 계산기</title>
+<meta name="claude:search" content="코인 선물 분할 매수 플랜을 짜는 도구. 보유 테더 중 증거금 비율을 슬라이더로 조절하면 차수별 수량, 평단, 실제 배율, 크로스 마진 청산가가 함께 바뀐다. 비율별 비교표, 손절과 목표가 결과, 펀딩비, 플랜 저장, 용어 설명이 있다. 외부 연결이 되는 곳에서는 비트코인 실시간 시세도 보여준다. 청산이 없는 현물 분할 매수 계산기 페이지도 있다. 짙은 청록 상단과 흰 바탕. Liquidation price calculator, DCA futures position size planner.">
+<meta name="description" content="비트코인 선물을 나눠 살 때 차수별 평단, 실제 배율, 청산가를 미리 계산하는 무료 도구입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="calc.css">
+</head>
+<body>
+<header class="band deep">
+<nav><h1>분할 매수 청산가 계산기</h1><div><a href="#plan">매수 플랜</a><a href="#compare">비율 비교</a><a href="#outcome">손익</a><a href="#saved">저장</a><a href="#guide">용어</a></div></nav>
+<div class="mode"><a href="index.html" aria-current="page">선물 계산기</a><a href="spot.html">현물 계산기</a></div>
+<div id="live">
+<div><span class="soft">비트코인 현재가 (바이낸스 선물 시장 평균가)</span><b id="lp">–</b></div>
+<p id="lt">시세에 연결하는 중입니다.</p>
+<button id="lb" hidden>현재가를 첫 매수가로</button><button id="lr" hidden>다시 연결</button>
+</div>
+<div class="hero">
+<div>
+<div class="two">
+<label for="w">보유 테더 (USDT)<input id="w" inputmode="decimal"></label>
+<label for="l">거래소 설정 배율<input id="l" inputmode="decimal"></label>
+</div>
+<div class="ratio"><label for="r">증거금 비율</label><span><input id="r" inputmode="decimal">%</span></div>
+<input type="range" id="rs" min="0" max="100" step="0.5" aria-label="증거금 비율 조절">
+<div class="split"><span>증거금으로 사용<b id="used"></b></span><span>방어용으로 남김<b id="kept"></b></span></div>
+</div>
+<div>
+<p id="cross"><b>격리 마진에는 맞지 않습니다</b> 크로스(교차) 마진 기준으로 계산한 값입니다.</p>
+<p id="say" role="status"></p>
+<p id="sub"></p>
+<p id="eqn" class="soft"></p>
+<ul id="warn"></ul>
+</div>
+</div>
+</header>
+<main>
+<div class="band main" id="plan">
+<section>
+<h2>살 때마다 버틸 폭이 줄어듭니다</h2>
+<p class="soft">막대 위는 매수가, 아래는 그 차수까지 샀을 때의 청산가입니다.</p>
+<svg id="chart" role="img" aria-label="차수별 매수가와 청산가"></svg>
+<dl class="figs" id="figs"></dl>
+</section>
+<section>
+<h2>매수 플랜</h2>
+<p id="cl" style="font-weight:600;margin:14px 0 6px">몇 번에 나눠 살까요?</p>
+<div id="cnt" role="group" aria-labelledby="cl"></div>
+<div class="set">
+<label for="g1">첫 매수가<input id="g1" inputmode="decimal"></label>
+<label for="g2">마지막 매수가<input id="g2" inputmode="decimal"></label>
+</div>
+<div class="lean"><label for="gk">쏠림 정도</label><output id="kt" for="gk"></output></div>
+<input type="range" id="gk" min="-2" max="2" step="0.1">
+<div id="kp"><button data-k="-1">위에서 많이</button><button data-k="0">같은 수량</button><button data-k="1.5">아래로 많이</button></div>
+<p class="soft">횟수, 가격, 쏠림 정도를 바꾸면 아래 주문이 새로 나뉩니다. 직접 고친 값으로 돌아가려면 되돌리기를 누르세요.</p>
+<p class="soft">비중은 전체 매수 금액을 나누는 비율입니다. 수량을 직접 고치면 증거금 비율이 거기에 맞춰 바뀝니다.</p>
+<div class="row head"><span>차수</span><span>매수가</span><span>비중 %</span><span>수량</span><span></span></div>
+<div id="rows"></div>
+<div class="acts"><button id="add">주문 추가</button><button id="undo">되돌리기</button><button id="reset">예시로 초기화</button><button id="copy" class="go">플랜 복사</button></div>
+<details>
+<summary>수수료와 거래소 조건</summary>
+<div class="set">
+<label for="f">펀딩비 (8시간당 %)<input id="f" inputmode="decimal"></label>
+<label for="fee">거래 수수료 (%)<input id="fee" inputmode="decimal"></label>
+<label for="m">유지증거금률 (%)<input id="m" inputmode="decimal"></label>
+</div>
+</details>
+<p class="soft" style="margin-top:14px">처음 보이는 숫자는 예시입니다. 입력한 값은 이 브라우저에만 저장됩니다.</p>
+</section>
+</div>
+<section class="band tint" id="compare">
+<h2>증거금 비율에 따라 이렇게 달라집니다</h2>
+<p>가격과 비중은 그대로 두고 비율만 바꾼 결과입니다.</p>
+<div class="find">
+<label for="x">청산가 상한<input id="x" inputmode="decimal"></label>
+<button id="best" class="go">조건에 맞는 최대 비율 찾기</button>
+<span id="bestmsg" role="status"></span>
+</div>
+<table class="stack"><thead><tr><th>증거금 비율</th><th>산 총금액</th><th>실제 배율</th><th>청산가</th><th id="hf"></th><th id="ht"></th><th></th></tr></thead><tbody id="cmp"></tbody></table>
+</section>
+<section class="band" id="outcome">
+<h2>떨어질 때와 오를 때 남는 돈</h2>
+<div class="set" style="max-width:640px">
+<label for="floor">버티고 싶은 가격<input id="floor" inputmode="decimal"></label>
+<label for="stop">손절 가격 (없으면 0)<input id="stop" inputmode="decimal"></label>
+<label for="t">목표 가격<input id="t" inputmode="decimal"></label>
+</div>
+<div id="bars"></div>
+<p id="etc" style="margin-top:22px"></p><p class="soft" id="fund"></p>
+</section>
+<section class="band tint" id="saved">
+<h2>플랜 저장</h2>
+<p>지금 플랜에 이름을 붙여 두고 나중에 불러올 수 있습니다. 이 브라우저에만 남습니다.</p>
+<div class="find"><label for="pn">플랜 이름<input id="pn" maxlength="40" placeholder="예: 비율 50% 플랜"></label><button id="keep" class="go">저장</button></div>
+<ul id="plans"></ul>
+</section>
+<section class="band" id="guide">
+<h2>용어와 계산 방식</h2>
+<div class="notes">
+<div><h3>증거금 비율</h3><p>보유 테더 중 주문의 담보로 묶는 비율입니다. 나머지는 가격이 떨어질 때 손실을 받아주는 방어용 돈입니다.</p></div>
+<div><h3>실제 배율</h3><p>산 총금액을 보유 테더로 나눈 값입니다. 증거금 비율에 거래소 설정 배율을 곱한 것과 같습니다.</p></div>
+<div><h3>크로스 마진</h3><p>선물 지갑 전체로 버티는 방식입니다. 이 계산기는 크로스 마진 롱 포지션 하나만 있고, 보유 테더가 모두 선물 지갑에 있다고 가정합니다.</p></div>
+<div><h3>청산가</h3><p>(산 총금액 + 수수료 − 보유 테더) ÷ (총수량 × (1 − 유지증거금률))로 계산합니다. 여기에 닿으면 지갑의 돈을 거의 모두 잃습니다.</p></div>
+<div><h3>쏠림 정도</h3><p>차수별 수량을 차수 번호의 거듭제곱 비율로 나눕니다. 1.5면 1차를 1로 볼 때 2차는 2의 1.5제곱인 2.8배입니다. 0은 모두 같고, 위로 쏠리면 반대로 나눠서 줄입니다. 최적값이 아니라 나누는 규칙입니다.</p></div>
+<div><h3>펀딩비</h3><p>무기한 선물을 들고 있을 때 보통 8시간마다 주고받는 돈입니다. 양수면 롱이 내고, 낸 만큼 청산가가 올라옵니다.</p></div>
+<div><h3>맞지 않는 경우</h3><p>격리 마진, 숏, 다른 포지션이 함께 있는 계좌에는 쓸 수 없습니다. 포지션이 커지면 유지증거금률이 오르니 거래소 표를 보고 바꿔 넣으세요.</p></div>
+</div>
+<h2 style="margin-top:44px">처음이라면 읽어보세요</h2>
+<ul class="more">
+<li><a href="liquidation.html">청산가는 어떻게 정해지나</a></li>
+<li><a href="leverage.html">설정 배율과 실제 배율의 차이</a></li>
+<li><a href="funding.html">펀딩비가 청산가를 끌어올립니다</a></li>
+</ul>
+</section>
+</main>
+<footer class="band deep" style="padding-block:28px">
+<p>입력한 가정에 따른 계산일 뿐 투자 권유가 아닙니다. 급락 때는 손절이 불리한 가격에 체결될 수 있습니다.</p>
+<p>실제 주문 뒤에는 거래소 화면에 나오는 청산가를 기준으로 확인하세요.</p>
+<p class="links"><a href="about.html">소개와 문의</a> <a href="privacy.html">개인정보처리방침</a></p>
+</footer>
+<script>
+{
+const $=id=>document.getElementById(id),KEY='liqcalc2',PK='liqcalc-plans',F=['w','l','r','floor','f','m','t','fee','stop','x'];
+const num=v=>{const x=parseFloat(String(v).replace(/,/g,''));return isFinite(x)&&x>=0?x:0};
+const n=(v,d)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
+const pr=v=>n(v,v>=1000?0:v>=1?2:6),raw=v=>n(v,8);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((t,v)=>t+v,0);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const ok=s=>s&&F.every(k=>Number.isFinite(s[k]))&&Array.isArray(s.rows)&&s.rows.length&&s.rows.length<=10&&s.rows.every(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite));
+// 주문 [가격, 수량] 목록을 비중과 증거금 비율로 바꾼다
+function fromQty(s,list){const a=list.map(([p,q])=>p*q),T=sum(a);if(!T||!s.w||!s.l){if(!T)s.r=0;return}s.rows=list.map(([p],i)=>[p,a[i]/T*100]);s.r=T/s.l/s.w*100}
+const base={w:2000,l:10,r:50.5,floor:40000,f:.01,m:.4,t:100000,fee:.05,stop:38000,x:35000,k:1.5,rows:[]};
+const demo=()=>{const s={...base};fromQty(s,[[47700,.01],[45800,.02],[43900,.04],[42000,.07],[40100,.1]]);s.r=50.5;return s};
+let s=get(KEY),hist=[],last,res,snap=null,px=0,rate=0,seen=0,plans=get(PK,[]);
+if(!ok(s)){const o=get('liqcalc1');s=demo();if(o&&Array.isArray(o.rows)&&o.rows.length){const c={...base};['w','l','floor','f','m','t'].forEach(k=>{if(Number.isFinite(o[k]))c[k]=o[k]});c.rows=o.rows;fromQty(c,o.rows);if(ok(c))s=c}}
+if(!Array.isArray(plans))plans=[];plans=plans.filter(p=>p&&ok(p.s));
+if(!Number.isFinite(s.k))s.k=1.5;last=JSON.stringify(s);
+
+const unit=p=>10**Math.max(0,Math.min(6,Math.floor(Math.log10(p))-1));
+const qty=(s,[p,c])=>{if(!(p>0))return 0;const u=unit(p);return Math.round(s.w*s.r/100*s.l*c/100/p*u)/u};
+function calc(s){
+  const m=s.m/100,fe=s.fee/100,list=s.rows.map((r,i)=>({p:r[0],q:qty(s,r),i})).filter(o=>o.p>0&&o.q>0).sort((a,b)=>b.p-a.p);
+  let Q=0,C=0,dead=-1;
+  list.forEach((o,k)=>{
+    o.eq=s.w-(C-Q*o.p)-C*fe;Q+=o.q;C+=o.p*o.q;
+    o.Q=Q;o.C=C;o.avg=C/Q;o.lev=s.w?C/s.w:0;
+    o.liq=Math.max(0,(C*(1+fe)-s.w)/(Q*(1-m)));
+    o.short=s.l>0&&Q*o.p/s.l>o.eq;o.skip=dead>=0;
+    o.at=(v,x=0)=>Math.max(0,s.w-o.C*(1+fe)+o.Q*v*(1-x*fe));
+    const nx=list[k+1];if(dead<0&&(o.liq>=o.p||(nx&&o.liq>=nx.p)))dead=k;
+  });
+  const live=dead<0?list:list.slice(0,dead+1),upto=v=>live.filter(o=>o.p>=v).pop(),a=upto(s.floor);
+  return{list,live,dead,upto,end:live[live.length-1],a,holds:!a||a.liq<s.floor,left:a?a.at(s.floor):s.w,cut:dead>=0&&dead<list.length-1};
+}
+function rows(){$('rows').innerHTML=s.rows.map((r,i)=>`<div class="row"><b id="k${i}"></b><input id="p${i}" data-i="${i}" data-c="p" inputmode="decimal" aria-label="매수가"><input id="c${i}" data-i="${i}" data-c="c" inputmode="decimal" aria-label="비중"><input id="q${i}" data-i="${i}" data-c="q" inputmode="decimal" aria-label="수량"><button data-del="${i}" aria-label="주문 삭제">×</button><output id="o${i}"></output></div>`).join('')}
+function sync(all){
+  const set=(id,v)=>{const e=$(id);if(all||e!==document.activeElement)e.value=v};
+  F.forEach(k=>set(k,k==='r'?n(s.r,1):raw(s[k])));
+  s.rows.forEach((r,i)=>{set('p'+i,raw(r[0]));set('c'+i,n(r[1],1));set('q'+i,raw(qty(s,r)))});
+  const P=s.rows.map(r=>r[0]).filter(p=>p>0);
+  if(P.length){set('g1',raw(Math.max(...P)));if(P.length>1||!$('g2').value)set('g2',raw(P.length>1?Math.min(...P):+(P[0]*.84).toPrecision(3)))}
+  if(!Number.isFinite(s.k))s.k=1.5;s.k=Math.max(-2,Math.min(2,s.k));$('gk').value=s.k;
+  const O=[...s.rows].sort((a,b)=>b[0]-a[0]),kt=`${s.k>0?'아래로 ':s.k<0?'위로 ':''}${n(Math.abs(s.k),1)}`+(O.length>1?`, 1차 ${n(O[0][1],1)}% → ${O.length}차 ${n(O[O.length-1][1],1)}%`:'');
+  $('kt').textContent=kt;$('gk').setAttribute('aria-valuetext',kt);
+  document.querySelectorAll('#cnt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===s.rows.length));
+  $('rs').value=Math.min(100,s.r);$('rs').style.setProperty('--p',Math.min(100,s.r)+'%');
+}
+function commit(){const j=JSON.stringify(s);if(j!==last){hist.push(last);if(hist.length>50)hist.shift();last=j}put(KEY,s);$('undo').disabled=!hist.length}
+function fill(){rows();sync(1);show()}
+function done(){fill();commit()}
+
+function show(){
+  res=calc(s);const{list,live,dead,end,a,holds,left,cut}=res;
+  $('add').disabled=s.rows.length>=10;
+  s.rows.forEach((r,i)=>{$('k'+i).textContent='–';$('o'+i).textContent=!s.w||!s.l||!s.r?'테더, 배율, 증거금 비율을 넣어주세요':!r[0]?'매수가를 넣어주세요':'금액이 작아서 살 수 있는 수량이 없습니다'});
+  list.forEach((o,k)=>{$('k'+o.i).textContent=(k+1)+'차';$('o'+o.i).textContent=o.skip?'앞에서 청산되어 도달하지 못함':`${n(o.p*o.q,0)} USDT, 평단 ${pr(o.avg)}, 실제 ${n(o.lev,1)}배, 청산가 ${o.liq?pr(o.liq):'없음'}`});
+  const used=s.w*s.r/100;$('used').textContent=n(used,0);$('kept').textContent=n(Math.max(0,s.w-used),0);
+  $('eqn').textContent=`증거금 비율 ${n(s.r,1)}% × 설정 ${n(s.l,1)}배 = 실제 배율 약 ${n(s.r*s.l/100,1)}배`;
+  $('warn').textContent='';
+  if(!end){$('say').textContent='아직 살 수량이 없습니다';$('sub').textContent='보유 테더와 증거금 비율, 매수가를 확인해 주세요.';['figs','cmp','bars','etc','fund'].forEach(k=>$(k).textContent='');draw();return}
+  $('say').textContent=cut?`${dead+1}차까지 사고 ${pr(end.liq)}에서 청산됩니다`:end.liq?`다 사면 청산가는 ${pr(end.liq)}입니다`:'다 사도 청산가가 없습니다';
+  $('sub').textContent=!a?`${pr(s.floor)}까지 내려오는 동안 체결되는 주문이 없습니다.`:holds?`${pr(s.floor)}까지 떨어져도 버팁니다.`+(a.liq?` 거기서 ${n((1-a.liq/s.floor)*100,1)}% 더 떨어지면 청산입니다.`:''):`${pr(s.floor)}까지 버티지 못합니다. 증거금 비율을 낮춰야 합니다.`;
+  const day=end.C*s.f/100*3,gone=a&&holds&&s.f?(s.floor*a.Q*(1-s.m/100)-(a.C*(1+s.fee/100)-s.w))/(a.C*s.f/100*3):0;
+  const fig=[['평단',pr(end.avg)],['산 총금액',n(end.C,0)],['실제 배율',n(end.lev,1)+'배'],[`${pr(s.floor)}일 때 잔고`,holds?n(left,0):'청산',!holds],['하루 펀딩비',n(day,1)]];
+  if(gone)fig.push([`펀딩비로 청산가가 ${pr(s.floor)}까지 오는 시간`,gone>1095?'3년 넘게':gone>60?`약 ${n(gone/30.4,0)}개월`:`약 ${n(gone,0)}일`]);
+  $('figs').innerHTML=fig.map(([k,v,b])=>`<div><dt>${k}</dt><dd${b?' class="bad"':''}>${v}</dd></div>`).join('');
+  const w=[],sh=live.find(o=>o.short);
+  if(sh){const need=sh.eq>0?Math.ceil(sh.Q*sh.p/sh.eq):Infinity;w.push(`${live.indexOf(sh)+1}차 주문은 그동안의 손실 때문에 증거금이 모자라 거절될 수 있습니다. 증거금 비율을 낮추세요.`+(need<=50?` 같은 수량을 유지하려면 설정 배율이 ${need}배 이상이어야 합니다.`:''))}
+  else if(s.r>100)w.push('증거금이 보유 테더보다 많아서 주문을 한꺼번에 걸 수 없습니다.');
+  if(cut)w.push(`${dead+1}차를 산 뒤의 청산가가 다음 매수가보다 높아서, 나머지 주문은 체결되기 전에 청산됩니다.`);
+  const fix=w.length?safe():0;
+  $('warn').innerHTML=w.map(x=>`<li>${x}</li>`).join('')+(fix?`<li class="fix"><button data-r="${fix}">증거금 비율을 ${n(fix,1)}%로 낮추기</button></li>`:'');
+  compare();outcome(day);draw();ticker();
+}
+// 지금 비율보다 낮으면서 모든 주문이 들어가고 중간에 청산되지 않는 가장 큰 비율
+function safe(){
+  const all=s.rows.filter(r=>r[0]>0&&r[1]>0).length;
+  for(let r=s.r>100?100:Math.ceil(s.r*2)/2-.5;r>0;r-=.5){const c=calc({...s,r});if(c.list.length<all)return 0;if(c.dead<0&&c.list.every(o=>!o.short))return r}
+  return 0;
+}
+function compare(){
+  $('hf').textContent=`${pr(s.floor)}일 때 잔고`;$('ht').textContent=`${pr(s.t)}일 때 잔고`;
+  const R=[...new Set([10,25,50,75,100,+s.r.toFixed(1)])].filter(r=>r>0).sort((a,b)=>a-b),H=['증거금 비율','산 총금액','실제 배율','청산가',`${pr(s.floor)}일 때 잔고`,`${pr(s.t)}일 때 잔고`,''];
+  $('cmp').innerHTML=R.map(r=>{
+    const now=r===+s.r.toFixed(1),c=now?res:calc({...s,r}),e=c.end;if(!e)return'';
+    const T=[`${n(r,1)}%`,n(e.C,0),n(e.lev,1)+'배',(e.liq?pr(e.liq):'없음')+(c.cut?` (${c.dead+1}차 뒤)`:''),c.holds?n(c.left,0):'<span class="bad">청산</span>',c.cut?'<span class="bad">도달 못 함</span>':n(e.at(s.t,1),0),now?'현재':`<button data-r="${r}" aria-label="${r}% 적용">적용</button>`];
+    return`<tr${now?' class="now"':''}>${T.map((v,i)=>`<td data-l="${H[i]}">${v}</td>`).join('')}</tr>`}).join('');
+}
+function outcome(day){
+  const{live,list}=res,v=live.map((o,k)=>{return[`${k+1}차까지만 하락했을 때의 잔고`,o.p,o.liq>=o.p?0:o.at(o.p),o.liq>=o.p?0:o.at(s.t,1)]});
+  const mx=Math.max(...v.flatMap(x=>[x[2],x[3]]),1),bar=(k,x,c)=>`<div class="bar ${c}"><span>${k}</span><i style="width:${x/mx*100}%"></i><b>${x>0?n(x,0):'청산'}</b></div>`;
+  $('bars').innerHTML=v.map(([k,p,x,y])=>`<h3>${k}</h3>${bar(`${pr(p)}일 때`,x,'stop')}${bar(`${pr(s.t)}일 때`,y,'')}`).join('');
+  const o=s.stop>0?res.upto(s.stop):null;
+  $('etc').textContent=(s.stop>0?`${pr(s.stop)}에서 손절하면 ${!o?'체결된 주문이 없어 잔고가 그대로입니다.':o.liq>=s.stop?'그 전에 이미 청산됩니다.':`약 ${n(o.at(s.stop,1),0)} USDT가 남습니다.`} `:'')+`첫 매수가에 현물로 전부 샀다면 ${pr(s.t)}에서 약 ${n(s.w/list[0].p*s.t,0)} USDT입니다.`;
+  $('fund').textContent=`원금을 포함한 USDT 금액이고 펀딩비를 빼기 전입니다. 모두 산 채로 1년 들고 있으면 지금 금액 기준 약 ${n(day*365,0)} USDT가 펀딩비로 나가고, 가격이 오르면 더 커집니다.`;
+}
+function draw(){
+  const g=$('chart'),W=g.clientWidth,H=380,L=74,T=28,B=30,{list,end}=res;
+  if(!W||!list.length){g.innerHTML='';return}
+  const hi=Math.max(list[0].p,s.floor,near()?px:0),lo0=Math.min(list[list.length-1].p,s.floor||Infinity,end.liq||Infinity),lo=Math.max(0,lo0-(hi-lo0||hi*.1)*.3);
+  const y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B-24),bt=H-B,cw=(W-L-10)/list.length,bw=Math.min(cw*.72,90),tight=cw<54;
+  let h='';
+  list.forEach((o,k)=>{
+    const x=L+cw*k+cw/2,top=y(o.p),cut=o.liq<=lo,bot=cut?bt:Math.min(bt,Math.max(y(o.liq),top+3)),lab=!tight||k===0||k===list.length-1,end1=tight&&k&&k===list.length-1,lx=end1?W:x,an=end1?'end':'middle';
+    h+=`<rect x="${x-bw/2}" y="${top}" width="${bw}" height="${Math.max(3,bot-top)}" fill="var(--${o.skip?'grey':res.cut&&res.dead===k?'red':'teal'})"/>`;
+    if(lab)h+=`<text class="halo" x="${lx}" y="${top-7}" text-anchor="${an}">${pr(o.p)}</text>`;
+    if(lab&&!o.skip)h+=cut?tight&&bw<44?'':`<text x="${x}" y="${bt-10}" text-anchor="middle" style="fill:var(--on)">${o.liq?pr(o.liq)+'↓':'없음'}</text>`:`<text class="halo" x="${lx}" y="${bot+17}" text-anchor="${an}" style="fill:var(--red)">${pr(o.liq)}</text>`;
+    h+=`<text x="${x}" y="${H-6}" text-anchor="middle">${k+1}${cw<34?'':'차'}</text>`;
+  });
+  if(s.floor>0){const f=y(s.floor);h+=`<line x1="0" x2="${W}" y1="${f}" y2="${f}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><text x="0" y="${f-8}">버틸 가격</text><text x="0" y="${f+18}">${pr(s.floor)}</text>`}
+  if(near()&&px>lo){const c=y(px),f=y(s.floor);h+=`<line x1="0" x2="${W}" y1="${c}" y2="${c}" stroke="var(--red)" stroke-width="2"/>`;if(!s.floor||Math.abs(c-f)>44)h+=`<text x="0" y="${c+18}" style="fill:var(--red)">현재가</text>`}
+  g.innerHTML=h;
+}
+// 현재가가 플랜 가격대와 비슷할 때만 비교한다 (다른 코인을 넣은 경우 제외)
+function near(){const a=res&&res.list[0];return px>0&&!!a&&px/a.p>.5&&px/a.p<2}
+function ticker(){
+  if(!px)return;
+  const old=Date.now()-seen>10000,at=new Date(seen).toLocaleTimeString('ko-KR',{hour12:false});
+  $('live').className=old?'old':'';$('lp').textContent=n(px,1);$('lb').hidden=old;
+  let m=old?`연결이 끊겨 ${at} 시세에서 멈췄습니다. 다시 연결하는 중입니다.`:'';
+  if(!old&&near()){
+    const L=res.list,up=L.filter(o=>o.p>px).length,nx=L.find(o=>o.p<=px),q=res.end.liq;
+    if(up)m+=`현재가보다 높은 주문 ${up}개는 걸자마자 체결됩니다. `;
+    if(nx)m+=`다음 매수가 ${pr(nx.p)}까지 ${n((1-nx.p/px)*100,1)}% 남았습니다. `;
+    if(q&&q<px)m+=`다 샀을 때의 청산가까지는 ${n((1-q/px)*100,1)}%입니다. `;
+  }else if(!old)m='플랜 가격대가 비트코인 현재가와 많이 달라 비교하지 않습니다. ';
+  if(!old)m+=`현재 펀딩비 ${n(rate*100,4)}%.`;
+  if($('lt').textContent!==m)$('lt').textContent=m;
+}
+function list(){$('plans').innerHTML=plans.map((p,i)=>{const c=calc(p.s).end;return`<li><span><b>${esc(p.n)}</b><br><span class="soft">${n(p.s.w,0)} USDT, 비율 ${n(p.s.r,1)}%, 설정 ${n(p.s.l,1)}배, 청산가 ${c&&c.liq?pr(c.liq):'없음'}</span></span><button data-load="${i}">불러오기</button><button data-rm="${i}">삭제</button></li>`}).join('')||'<li class="soft">아직 저장한 플랜이 없습니다.</li>'}
+
+document.addEventListener('focusin',e=>{if(e.target.dataset.i)snap=JSON.parse(JSON.stringify(s.rows))});
+document.addEventListener('input',e=>{
+  const t=e.target,v=num(t.value),i=+t.dataset.i;
+  if(t.id==='rs')s.r=v;
+  else if(F.includes(t.id))s[t.id]=t.id==='m'||t.id==='fee'?Math.min(v,50):v;
+  else if(t.dataset.c==='p')s.rows[i][0]=v;
+  else if(t.dataset.c==='q'){const L=s.rows.map(r=>[r[0],qty(s,r)]);L[i][1]=v;fromQty(s,L)}
+  else if(t.dataset.c==='c'){const c=s.rows.length>1?Math.min(v,100):100,b=snap||s.rows,rest=sum(b.map((r,j)=>j===i?0:r[1]));s.rows.forEach((r,j)=>r[1]=j===i?c:rest?b[j][1]/rest*(100-c):(100-c)/(b.length-1))}
+  else return;
+  $('bestmsg').textContent='';sync();show();
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='rs'||F.includes(t.id)||t.dataset.i){if(t.dataset.i)snap=JSON.parse(JSON.stringify(s.rows));sync(1);commit()}});
+document.addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(d.del!==undefined){if(s.rows.length<2)return;s.rows.splice(d.del,1);const T=sum(s.rows.map(r=>r[1]));s.rows.forEach(r=>r[1]=T?r[1]/T*100:100/s.rows.length);done()}
+  else if(d.r){s.r=+d.r;sync(1);show();commit()}
+  else if(d.load){s=JSON.parse(JSON.stringify(plans[d.load].s));done();$('say').scrollIntoView({block:'center'})}
+  else if(d.rm){plans.splice(d.rm,1);put(PK,plans);list()}
+});
+$('add').onclick=()=>{const r=s.rows,a=r[r.length-1],b=r[r.length-2],c=100/(r.length+1);r.forEach(x=>x[1]*=1-c/100);r.push([b&&b[0]>a[0]&&2*a[0]>b[0]?+(2*a[0]-b[0]).toPrecision(6):+(a[0]*.96).toPrecision(5),c]);done();$('p'+(r.length-1)).focus()};
+$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();s=JSON.parse(last);done()};
+$('reset').onclick=()=>{s=demo();done()};
+$('cnt').innerHTML=Array.from({length:10},(_,i)=>`<button data-n="${i+1}" aria-label="${i+1}번에 나눠 사기">${i+1}</button>`).join('');
+function split(c,live){
+  const a=num($('g1').value),b=num($('g2').value)||a;if(!a)return;
+  s.k=+$('gk').value;
+  const hi=Math.max(a,b),lo=Math.min(a,b),o=Array.from({length:c},(_,i)=>{const p=!i?(c>1?hi:a):i===c-1?lo:+(hi-(hi-lo)*i/(c-1)).toPrecision(5);return[p,p*(i+1)**s.k]}),T=sum(o.map(r=>r[1]));
+  s.rows=o.map(([p,v])=>[p,v/T*100]);fill();if(!live)commit();
+}
+$('cnt').onclick=e=>{if(e.target.dataset.n)split(+e.target.dataset.n)};
+['g1','g2'].forEach(k=>$(k).onchange=()=>split(s.rows.length));
+$('gk').oninput=()=>split(s.rows.length,1);$('gk').onchange=commit;
+$('kp').onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){$('gk').value=k;split(s.rows.length)}};
+$('best').onclick=()=>{
+  let r=100;for(;r>0;r-=.5){const c=calc({...s,r});if(c.end&&c.dead<0&&c.live.every(o=>!o.short&&o.liq<=s.x))break}
+  if(r>0&&s.w&&s.l){s.r=r;sync(1);show();commit();$('bestmsg').textContent=`${n(r,1)}%를 적용했습니다. 한계값이지 권장값은 아닙니다.`}
+  else $('bestmsg').textContent='조건에 맞는 비율이 없습니다. 설정 배율을 낮추거나 상한을 올려보세요.';
+};
+$('keep').onclick=()=>{const b=$('keep');plans.unshift({n:$('pn').value.trim()||`비율 ${n(s.r,1)}% 플랜`,s:JSON.parse(JSON.stringify(s))});plans=plans.slice(0,20);b.textContent=put(PK,plans)?'저장했습니다':'저장이 막혀 있습니다';$('pn').value='';list();setTimeout(()=>b.textContent='저장',1800)};
+$('copy').onclick=async()=>{
+  const b=$('copy'),t=res.list.map((o,k)=>`${k+1}차 ${pr(o.p)} × ${raw(o.q)}개: `+(o.skip?'도달 못 함':`평단 ${pr(o.avg)}, 실제 ${n(o.lev,1)}배, 청산가 ${o.liq?pr(o.liq):'없음'}`)).join('\n');
+  try{await navigator.clipboard.writeText(`보유 ${n(s.w,2)} USDT, 증거금 비율 ${n(s.r,1)}%, 설정 ${n(s.l,1)}배, 크로스\n${t}`);b.textContent='복사했습니다'}catch(e){b.textContent='복사가 막혀 있습니다'}
+  setTimeout(()=>b.textContent='플랜 복사',1800);
+};
+function tick(p,r){p=+p;if(!(p>0))return;px=p;rate=+r||0;seen=Date.now();$('lr').hidden=true;ticker();draw()}
+let fails=0,sock=null,timer=0;
+function connect(){
+  clearTimeout(timer);let ended=false,got=false,w=null;
+  const stop=()=>{
+    if(ended)return;ended=true;clearTimeout(guard);if(sock===w)sock=null;try{w&&w.close()}catch(e){}
+    fails=got?0:fails+1;
+    // 웹소켓이 안 되면 일반 요청으로 한 번 받아 본다
+    fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').then(r=>r.json()).then(d=>{if(!(+d.markPrice>0))throw 0;fails=0;tick(d.markPrice,d.lastFundingRate)}).catch(()=>{}).finally(()=>{
+      if(!seen&&fails>=2){$('lt').textContent='이곳에서는 실시간 시세를 불러올 수 없습니다. 매수가는 직접 입력해 주세요. 계산은 똑같이 됩니다.';$('lr').hidden=false;return}
+      timer=setTimeout(connect,Math.min(30000,3000*(fails+1)));ticker();
+    });
+  };
+  let guard=setTimeout(stop,10000);
+  try{
+    w=sock=new WebSocket('wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s');
+    w.onmessage=e=>{if(ended)return;got=true;clearTimeout(guard);guard=setTimeout(stop,15000);try{const d=JSON.parse(e.data);tick(d.p,d.r)}catch(x){}};
+    w.onerror=w.onclose=stop;
+  }catch(e){stop()}
+}
+$('lr').onclick=()=>{fails=0;$('lr').hidden=true;$('lt').textContent='시세에 연결하는 중입니다.';connect()};
+$('lb').onclick=()=>{const p=+px.toFixed(1);$('g1').value=raw(p);if(!(num($('g2').value)<p))$('g2').value=raw(+(p*.84).toPrecision(3));split(s.rows.length)};
+done();list();connect();setInterval(ticker,2000);
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+}
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설정 배율과 실제 배율의 차이</title>
+<meta name="description" content="거래소에서 설정한 배율과 실제로 감당하는 배율이 왜 다른지, 증거금 비율과 어떤 관계인지 설명합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="band deep">
+<nav><a href="index.html">분할 매수 계산기</a><div><a href="index.html">선물</a><a href="spot.html">현물</a><a href="liquidation.html">청산가</a><a href="leverage.html">실제 배율</a><a href="funding.html">펀딩비</a></div></nav>
+<h1>설정 배율과 실제 배율의 차이</h1>
+<p>설정 배율은 살 수 있는 한도이고, 실제 배율은 지금까지 산 양입니다. 위험을 정하는 것은 실제 배율입니다.</p>
+</header>
+<main class="band">
+<h2>카드 한도와 사용 금액의 차이와 같습니다</h2>
+<p>신용카드 한도가 2,000만 원이어도 50만 원만 썼다면 갚을 돈은 50만 원입니다. 선물도 같습니다. 배율을 25배로 설정해도 지갑 잔고만큼만 샀다면 실제 배율은 1배입니다.</p>
+<div class="box"><p><b>실제 배율 = 산 총금액 ÷ 지갑 잔고</b></p><p><b>실제 배율 = 증거금 비율 × 설정 배율</b></p></div>
+<h2>증거금 비율에 따라 실제 배율이 바뀝니다</h2>
+<p>지갑에 2,000 USDT가 있고 거래소 배율을 10배로 설정한 경우입니다.</p>
+<table><thead><tr><th>증거금 비율</th><th>산 총금액</th><th>실제 배율</th><th>1% 하락 시 손실</th></tr></thead><tbody>
+<tr><td>25%</td><td>5,000</td><td>2.5배</td><td>50</td></tr>
+<tr><td>50%</td><td>10,000</td><td>5배</td><td>100</td></tr>
+<tr><td>100%</td><td>20,000</td><td>10배</td><td>200</td></tr>
+</tbody></table>
+<h2>같은 양을 사면 설정 배율이 달라도 청산가는 같습니다</h2>
+<p>크로스 마진에서 2,000 USDT로 비트코인 10,000 USDT어치를 50,000에 샀을 때입니다.</p>
+<table><thead><tr><th>설정 배율</th><th>묶이는 증거금</th><th>청산가</th></tr></thead><tbody>
+<tr><td>5배</td><td>2,000</td><td>약 40,161</td></tr>
+<tr><td>10배</td><td>1,000</td><td>약 40,161</td></tr>
+<tr><td>20배</td><td>500</td><td>약 40,161</td></tr>
+<tr><td>50배</td><td>200</td><td>약 40,161</td></tr>
+</tbody></table>
+<p>달라지는 것은 묶이는 증거금뿐입니다. 남는 돈은 쓸 수 있는 여윳돈처럼 보이지만, 손실을 받아주는 방어용 돈이기도 합니다. 그 돈으로 더 사면 그때부터 청산가가 올라갑니다.</p>
+<p>격리 마진은 다릅니다. 묶인 증거금만으로 버티기 때문에 설정 배율이 높을수록 청산가가 가까워집니다.</p>
+<h2>분할 매수에서는 증거금이 모자랄 수 있습니다</h2>
+<p>가격이 떨어지는 동안 먼저 산 물량에서 손실이 나면, 다음 주문에 쓸 수 있는 돈이 줄어듭니다. 설정 배율이 낮으면 청산까지 여유가 있어도 마지막 주문이 거절될 수 있습니다. 주문을 걸기 전에 마지막 차수까지 증거금이 충분한지 확인해야 합니다.</p>
+<h2>비율(%) 버튼은 조심해서 쓰세요</h2>
+<p>거래소 주문창의 100% 버튼은 보통 설정 배율까지 꽉 채워서 삽니다. 25배로 설정하고 100%를 누르면 실제 배율도 25배 가까이 됩니다. 나눠 살 계획이라면 수량을 직접 입력하는 편이 안전합니다.</p>
+<p><a class="go" href="index.html">증거금 비율 조절해 보기</a></p>
+</main>
+<footer class="band deep">
+<p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
+<nav><div><a href="index.html">선물 계산기</a><a href="spot.html">현물 계산기</a><a href="about.html">소개와 문의</a><a href="privacy.html">개인정보처리방침</a></div></nav>
+</footer>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>청산가는 어떻게 정해지나</title>
+<meta name="description" content="코인 선물에서 청산이 무엇인지, 청산가를 정하는 것이 무엇인지 숫자 예시로 설명합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="band deep">
+<nav><a href="index.html">분할 매수 계산기</a><div><a href="index.html">선물</a><a href="spot.html">현물</a><a href="liquidation.html">청산가</a><a href="leverage.html">실제 배율</a><a href="funding.html">펀딩비</a></div></nav>
+<h1>청산가는 어떻게 정해지나</h1>
+<p>청산가를 정하는 것은 거래소 화면의 배율 숫자가 아니라, 가진 돈에 비해 얼마나 많이 샀는지입니다.</p>
+</header>
+<main class="band">
+<h2>청산은 거래소가 포지션을 강제로 닫는 것입니다</h2>
+<p>선물은 가진 돈보다 큰 금액을 살 수 있습니다. 대신 손실이 커져서 남은 돈이 최소 기준 아래로 내려가면, 거래소가 포지션을 강제로 정리합니다. 이 최소 기준이 <b>유지증거금</b>이고, 그때의 가격이 <b>청산가</b>입니다.</p>
+<h2>많이 살수록 조금만 떨어져도 청산됩니다</h2>
+<figure>
+<div class="bar"><span>2배</span><i style="width:100%"></i><b>49.8%</b></div>
+<div class="bar"><span>5배</span><i style="width:39.6%"></i><b>19.7%</b></div>
+<div class="bar"><span>10배</span><i style="width:19.3%"></i><b>9.6%</b></div>
+<div class="bar bad"><span>20배</span><i style="width:9.2%"></i><b>4.6%</b></div>
+<div class="bar bad"><span>50배</span><i style="width:3.2%"></i><b>1.6%</b></div>
+<figcaption>실제 배율별로 청산까지 버틸 수 있는 하락폭. 크로스 마진 롱, 유지증거금률 0.4%, 수수료와 펀딩비 제외.</figcaption>
+</figure>
+<p>비트코인은 하루에 몇 %씩 움직이는 일이 드물지 않습니다. 실제 배율이 20배를 넘으면 방향을 맞혀도 중간의 흔들림에 청산될 수 있습니다.</p>
+<h2>직접 계산해 보기</h2>
+<p>크로스 마진 롱 포지션 하나만 있을 때의 공식은 이렇습니다.</p>
+<div class="box"><p><b>청산가 = (산 총금액 − 지갑 잔고) ÷ (수량 × (1 − 유지증거금률))</b></p></div>
+<p>지갑에 1,000 USDT가 있고 비트코인을 50,000에 0.1개 샀다면 산 총금액은 5,000 USDT입니다.</p>
+<p>(5,000 − 1,000) ÷ (0.1 × 0.996) = <b>약 40,161</b></p>
+<p>즉 50,000에서 약 19.7% 떨어지면 청산입니다. 계산 결과가 0 이하라면 가격이 0이 되기 전에는 청산되지 않는다는 뜻입니다.</p>
+<h2>크로스와 격리는 버티는 돈이 다릅니다</h2>
+<table class="txt"><thead><tr><th></th><th>크로스(교차)</th><th>격리</th></tr></thead><tbody>
+<tr><td>버티는 돈</td><td>선물 지갑 전체</td><td>그 포지션에 넣은 증거금</td></tr>
+<tr><td>청산 시점</td><td>비교적 늦음</td><td>비교적 빠름</td></tr>
+<tr><td>청산되면 잃는 돈</td><td>선물 지갑의 거의 전부</td><td>넣은 증거금</td></tr>
+</tbody></table>
+<p>크로스는 오래 버티는 대신 한 번에 모두 잃을 수 있고, 격리는 빨리 청산되는 대신 손실이 정해져 있습니다.</p>
+<h2>실제 청산가가 계산과 다른 이유</h2>
+<ul>
+<li>포지션이 커지면 거래소가 유지증거금률을 올립니다.</li>
+<li>거래 수수료와 펀딩비가 지갑에서 빠져나갑니다.</li>
+<li>같은 지갑의 다른 포지션에서 손실이 나면 버틸 돈이 줄어듭니다.</li>
+<li>청산은 보통 마지막 체결가가 아니라 <b>시장 평균가(Mark Price)</b>를 기준으로 합니다.</li>
+</ul>
+<p>그래서 주문한 뒤에는 거래소 화면에 나오는 청산가를 기준으로 확인해야 합니다.</p>
+<p><a class="go" href="index.html">내 주문으로 청산가 계산하기</a></p>
+</main>
+<footer class="band deep">
+<p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
+<nav><div><a href="index.html">선물 계산기</a><a href="spot.html">현물 계산기</a><a href="about.html">소개와 문의</a><a href="privacy.html">개인정보처리방침</a></div></nav>
+</footer>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>개인정보처리방침</title>
+<meta name="description" content="분할 매수 청산가 계산기가 어떤 정보를 다루고 어디에 저장하는지 안내합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="band deep">
+<nav><a href="index.html">분할 매수 계산기</a><div><a href="index.html">선물</a><a href="spot.html">현물</a><a href="liquidation.html">청산가</a><a href="leverage.html">실제 배율</a><a href="funding.html">펀딩비</a></div></nav>
+<h1>개인정보처리방침</h1>
+<p>이 사이트는 회원가입이 없고, 계산기에 입력한 값을 운영자에게 보내지 않습니다.</p>
+</header>
+<main class="band">
+<p>시행일: 2026년 12월 14일</p>
+<h2>운영자가 수집하는 정보</h2>
+<p>운영자는 이름, 연락처, 거래소 계정 같은 개인정보를 사이트에서 수집하지 않습니다. 이메일로 문의하면 보낸 사람의 이메일 주소와 내용을 받게 되며, 답변하는 데만 쓰고 처리가 끝나면 삭제합니다.</p>
+<h2>브라우저에 저장되는 정보</h2>
+<p>보유 금액, 배율, 매수가, 가진 코인의 수량과 평단, 저장한 플랜은 이용자의 브라우저 저장 공간(localStorage)에만 남습니다. 운영자는 이 값을 볼 수 없습니다. 브라우저 설정에서 이 사이트의 데이터를 지우면 모두 삭제됩니다.</p>
+<h2>외부 서비스 연결</h2>
+<p>페이지를 열면 이용자의 브라우저가 아래 서비스에 직접 연결합니다. 이때 IP 주소와 브라우저 정보 같은 접속 정보가 각 서비스에 전달될 수 있습니다. 계산기에 입력한 값은 전달하지 않습니다.</p>
+<table class="txt"><thead><tr><th>서비스</th><th>쓰는 이유</th></tr></thead><tbody>
+<tr><td>GitHub Pages</td><td>사이트 파일 제공</td></tr>
+<tr><td>Binance</td><td>비트코인 실시간 시세와 펀딩비 표시 (계산기 페이지)</td></tr>
+<tr><td>Google Fonts</td><td>글꼴 표시</td></tr>
+</tbody></table>
+<p>각 서비스가 접속 정보를 다루는 방식은 해당 서비스의 개인정보처리방침을 따릅니다.</p>
+<h2>광고와 쿠키</h2>
+<p>현재 이 사이트는 광고를 싣지 않고, 광고나 방문 분석을 위한 쿠키를 쓰지 않습니다. 광고를 시작하면 어떤 업체가 어떤 쿠키를 쓰는지와 거부하는 방법을 이 문서에 먼저 적겠습니다.</p>
+<h2>이용자의 권리</h2>
+<p>문의 과정에서 보낸 개인정보는 언제든지 열람, 정정, 삭제를 요청할 수 있습니다.</p>
+<h2>책임자와 문의</h2>
+<p>개인정보 보호책임자: <b>coinmaster</b><br>이메일: <a href="mailto:kuj19518@naver.com">kuj19518@naver.com</a></p>
+<h2>방침의 변경</h2>
+<p>내용이 바뀌면 이 페이지에 바뀐 내용과 시행일을 함께 올립니다.</p>
+</main>
+<footer class="band deep">
+<p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
+<nav><div><a href="index.html">선물 계산기</a><a href="spot.html">현물 계산기</a><a href="about.html">소개와 문의</a><a href="privacy.html">개인정보처리방침</a></div></nav>
+</footer>
+</body>
+</html>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1718);--ink:light-dark(#14201f,#ecf3f2);--soft:light-dark(#50605f,#a9bab8);--line:light-dark(#c3cfcd,#3a4b4b);--teal:light-dark(#0d7680,#45b0ba);--red:light-dark(#b3123f,#ff7d9c);--on:light-dark(#ffffff,#0f1718);--tint:light-dark(#e3f1f1,#17302f);--deep:#0b3f45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Libre Franklin","Noto Sans KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 820px)/2))}
+.deep{background:var(--deep);color:#fff;padding-top:14px}
+.deep a{color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:0 20px;justify-content:space-between;margin-bottom:clamp(24px,4vw,48px)}
+nav a{text-decoration:none;font-size:15px;padding:10px 0}nav a:hover{text-decoration:underline}
+nav>a{font-weight:800;font-size:22px}
+nav div{display:flex;flex-wrap:wrap;gap:0 18px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;font-weight:800;margin:0 0 14px;text-wrap:balance}
+.deep p{font-size:18px;margin:0;max-width:60ch}
+h2{font-size:25px;line-height:1.3;font-weight:800;margin:44px 0 10px}h2:first-child{margin-top:0}
+p,ul,ol{margin:0 0 16px;max-width:68ch}li{margin-bottom:6px}
+main a{color:var(--teal);text-underline-offset:3px}
+table{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:16px}
+th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}.txt th,.txt td{text-align:left}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 72px;gap:12px;align-items:center;margin:8px 0}
+.bar i{display:block;height:28px;background:var(--teal);min-width:3px}.bar.bad i{background:var(--red)}.bar b{text-align:right}
+figure{margin:20px 0 24px}figcaption{color:var(--soft);font-size:14px;margin-top:10px}
+.box{background:var(--tint);padding:18px 20px;border-radius:4px;margin:24px 0}.box p:last-child{margin:0}
+.go{display:inline-block;background:var(--teal);color:var(--on)!important;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:4px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}.deep :focus-visible{outline-color:#ffb3a1}
+footer.deep{padding-block:28px}footer.deep p{font-size:14px;margin-bottom:10px;max-width:none}footer nav{justify-content:flex-start;margin:0}footer nav a{font-size:14px}
+@media(max-width:480px){table{font-size:14px}th{font-size:13px}.bar{grid-template-columns:80px minmax(0,1fr) 60px}}
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>현물 분할 매수 계산기</title>
+<meta name="description" content="비트코인 현물을 나눠 살 때 차수별 평단, 본전 가격, 목표가 수익을 미리 계산하는 무료 도구입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="calc.css">
+</head>
+<body>
+<header class="band deep">
+<nav><h1>현물 분할 매수 계산기</h1><div><a href="#plan">매수 플랜</a><a href="#outcome">손익</a><a href="#guide">용어</a></div></nav>
+<div class="mode"><a href="index.html">선물 계산기</a><a href="spot.html" aria-current="page">현물 계산기</a></div>
+<div id="live">
+<div><span class="soft">비트코인 현재가 (바이낸스 현물)</span><b id="lp">–</b></div>
+<p id="lt">시세에 연결하는 중입니다.</p>
+<button id="lb" hidden>현재가를 첫 매수가로</button><button id="lr" hidden>다시 연결</button>
+</div>
+<div class="hero">
+<div>
+<div class="two">
+<label for="b">가진 돈<input id="b" inputmode="decimal"></label>
+<label for="fee">거래 수수료 (%)<input id="fee" inputmode="decimal"></label>
+</div>
+<div class="ratio"><label for="r">이번에 쓸 비율</label><span><input id="r" inputmode="decimal">%</span></div>
+<input type="range" id="rs" min="0" max="100" step="0.5" aria-label="이번에 쓸 비율 조절">
+<div class="split"><span>코인 사는 데 사용<b id="used"></b></span><span>현금으로 남김<b id="kept"></b></span></div>
+</div>
+<div>
+<p id="say" role="status"></p>
+<p id="sub"></p>
+<p id="eqn" class="soft"></p>
+</div>
+</div>
+</header>
+<main>
+<div class="band main" id="plan">
+<section>
+<h2>평단까지 얼마나 올라야 하나</h2>
+<p class="soft">막대 위는 그때까지의 평단, 아래는 매수가입니다. %는 그 가격에서 평단까지 올라야 하는 폭입니다.</p>
+<svg id="chart" role="img" aria-label="차수별 평단과 매수가"></svg>
+<dl class="figs" id="figs"></dl>
+</section>
+<section>
+<h2>매수 플랜</h2>
+<p id="cl" style="font-weight:600;margin:14px 0 6px">몇 번에 나눠 살까요?</p>
+<div id="cnt" role="group" aria-labelledby="cl"></div>
+<div class="set">
+<label for="g1">첫 매수가<input id="g1" inputmode="decimal"></label>
+<label for="g2">마지막 매수가<input id="g2" inputmode="decimal"></label>
+</div>
+<div class="lean"><label for="gk">쏠림 정도</label><output id="kt" for="gk"></output></div>
+<input type="range" id="gk" min="-2" max="2" step="0.1">
+<div id="kp"><button data-k="-1">위에서 많이</button><button data-k="0">같은 수량</button><button data-k="1.5">아래로 많이</button></div>
+<p class="soft">횟수, 가격, 쏠림 정도를 바꾸면 아래 주문이 새로 나뉩니다. 금액을 직접 고치면 쓸 비율이 거기에 맞춰 바뀝니다.</p>
+<div class="row head"><span>차수</span><span>매수가</span><span>비중 %</span><span>금액</span><span></span></div>
+<div id="rows"></div>
+<div class="acts"><button id="add">주문 추가</button><button id="undo">되돌리기</button><button id="reset">예시로 초기화</button><button id="copy" class="go">플랜 복사</button></div>
+<details id="own">
+<summary>이미 가진 코인이 있다면</summary>
+<div class="set">
+<label for="hq">가진 수량<input id="hq" inputmode="decimal"></label>
+<label for="ha">지금 평단<input id="ha" inputmode="decimal"></label>
+</div>
+<p class="soft">넣으면 물타기한 뒤의 평단과 손익을 함께 계산합니다.</p>
+</details>
+<p class="soft" style="margin-top:14px">처음 보이는 숫자는 예시입니다. 금액과 가격을 모두 원화로 넣어도 계산은 같습니다. 입력한 값은 이 브라우저에만 저장됩니다.</p>
+</section>
+</div>
+<section class="band tint" id="outcome">
+<h2>떨어질 때와 오를 때의 잔고</h2>
+<div class="set" style="max-width:640px">
+<label for="d">하락 가격<input id="d" inputmode="decimal"></label>
+<label for="t">목표 가격<input id="t" inputmode="decimal"></label>
+<label for="g">원하는 수익률 (%)<input id="g" inputmode="decimal"></label>
+</div>
+<p id="need" style="font-size:18px;font-weight:600"></p>
+<div id="bars"></div>
+<p id="etc" class="soft" style="margin-top:22px"></p>
+</section>
+<section class="band" id="guide">
+<h2>용어와 계산 방식</h2>
+<div class="notes">
+<div><h3>평단</h3><p>코인을 사는 데 쓴 돈을 받은 코인 수로 나눈 값입니다. 수수료가 빠진 수량으로 나누므로 매수 수수료가 들어 있습니다.</p></div>
+<div><h3>본전 가격</h3><p>팔 때 내는 수수료까지 빼고도 쓴 돈을 되찾는 가격입니다. 평단보다 조금 높습니다.</p></div>
+<div><h3>쏠림 정도</h3><p>차수별 수량을 차수 번호의 거듭제곱 비율로 나눕니다. 0은 매번 같은 수량이고, 최적값이 아니라 나누는 규칙입니다.</p></div>
+<div><h3>선물과 다른 점</h3><p>현물은 빌린 돈이 없어서 청산과 펀딩비가 없습니다. 대신 산 금액만큼만 수익이 나고, 가격이 떨어지면 평가액도 같이 줄어듭니다.</p></div>
+<div><h3>빠져 있는 것</h3><p>출금 수수료, 세금, 거래소 간 가격 차이, 주문의 최소 단위는 계산에 넣지 않았습니다.</p></div>
+</div>
+</section>
+</main>
+<footer class="band deep" style="padding-block:28px">
+<p>입력한 가정에 따른 계산일 뿐 투자 권유가 아닙니다. 현물도 가격이 떨어지면 원금을 잃을 수 있습니다.</p>
+<p class="links"><a href="index.html">선물 계산기</a> <a href="about.html">소개와 문의</a> <a href="privacy.html">개인정보처리방침</a></p>
+</footer>
+<script>
+{
+const $=id=>document.getElementById(id),KEY='spotcalc1',F=['b','fee','r','hq','ha','d','t','g'];
+const num=v=>{const x=parseFloat(String(v).replace(/,/g,''));return isFinite(x)&&x>=0?x:0};
+const n=(v,d)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
+const pr=v=>n(v,v>=1000?0:v>=1?2:6),raw=v=>n(v,8),sum=a=>a.reduce((t,v)=>t+v,0),copy=o=>JSON.parse(JSON.stringify(o));
+const ok=s=>s&&[...F,'k'].every(k=>Number.isFinite(s[k]))&&Array.isArray(s.rows)&&s.rows.length&&s.rows.length<=10&&s.rows.every(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite));
+function shares(hi,lo,c,k){
+  const o=Array.from({length:c},(_,i)=>{const p=!i?hi:i===c-1?lo:+(hi-(hi-lo)*i/(c-1)).toPrecision(5);return[p,p*(i+1)**k]}),T=sum(o.map(r=>r[1]));
+  return o.map(([p,v])=>[p,v/T*100]);
+}
+const demo=()=>({b:2000,fee:.1,r:100,hq:0,ha:0,d:40000,t:100000,g:30,k:1.5,rows:shares(47700,40100,5,1.5)});
+let s,hist=[],last,res,snap=null,px=0,seen=0;
+try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!ok(s))s=demo();
+last=JSON.stringify(s);
+
+function calc(){
+  const fe=s.fee/100,B=s.b*s.r/100,Q0=s.ha>0?s.hq:0,C0=Q0*s.ha;
+  let Q=Q0,C=C0,used=0;
+  const list=s.rows.map(([p,c],i)=>({p,a:B*c/100,i})).filter(o=>o.p>0&&o.a>0).sort((a,b)=>b.p-a.p);
+  list.forEach(o=>{
+    o.q=o.a/o.p*(1-fe);Q+=o.q;C+=o.a;used+=o.a;
+    o.Q=Q;o.avg=C/Q;o.up=o.avg/o.p-1;
+    const cash=s.b-used,q=Q;o.at=v=>cash+q*v*(1-fe);
+  });
+  return{fe,B,Q0,C0,list,end:list[list.length-1],put:s.b+C0};
+}
+function rows(){$('rows').innerHTML=s.rows.map((r,i)=>`<div class="row"><b id="k${i}"></b><input id="p${i}" data-i="${i}" data-c="p" inputmode="decimal" aria-label="매수가"><input id="c${i}" data-i="${i}" data-c="c" inputmode="decimal" aria-label="비중"><input id="a${i}" data-i="${i}" data-c="a" inputmode="decimal" aria-label="금액"><button data-del="${i}" aria-label="주문 삭제">×</button><output id="o${i}"></output></div>`).join('')}
+function sync(all){
+  const set=(id,v)=>{const e=$(id);if(all||e!==document.activeElement)e.value=v},B=s.b*s.r/100;
+  F.forEach(k=>set(k,k==='r'?n(s.r,1):raw(s[k])));
+  s.rows.forEach((r,i)=>{set('p'+i,raw(r[0]));set('c'+i,n(r[1],1));set('a'+i,n(B*r[1]/100,2))});
+  const P=s.rows.map(r=>r[0]).filter(p=>p>0);
+  if(P.length){set('g1',raw(Math.max(...P)));if(P.length>1||!$('g2').value)set('g2',raw(P.length>1?Math.min(...P):+(P[0]*.84).toPrecision(3)))}
+  const O=[...s.rows].sort((a,b)=>b[0]-a[0]),kt=`${s.k>0?'아래로 ':s.k<0?'위로 ':''}${n(Math.abs(s.k),1)}`+(O.length>1?`, 1차 ${n(O[0][1],1)}% → ${O.length}차 ${n(O[O.length-1][1],1)}%`:'');
+  $('gk').value=s.k;$('kt').textContent=kt;$('gk').setAttribute('aria-valuetext',kt);
+  document.querySelectorAll('#cnt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===s.rows.length));
+  $('rs').value=Math.min(100,s.r);$('rs').style.setProperty('--p',Math.min(100,s.r)+'%');
+}
+function commit(){const j=JSON.stringify(s);if(j!==last){hist.push(last);if(hist.length>50)hist.shift();last=j}try{localStorage.setItem(KEY,j)}catch(e){}$('undo').disabled=!hist.length}
+function fill(){rows();sync(1);show()}
+function done(){fill();commit()}
+
+function show(){
+  res=calc();const{fe,B,list,end,put,Q0}=res;
+  $('add').disabled=s.rows.length>=10;
+  s.rows.forEach((r,i)=>{$('k'+i).textContent='–';$('o'+i).textContent=!B?'가진 돈과 쓸 비율을 넣어주세요':!r[0]?'매수가를 넣어주세요':'비중이 0이라 사지 않습니다'});
+  list.forEach((o,k)=>{$('k'+o.i).textContent=(k+1)+'차';$('o'+o.i).textContent=`${n(o.q,6)}개, 누적 ${n(o.Q,6)}개, 평단 ${pr(o.avg)}`});
+  $('used').textContent=n(B,0);$('kept').textContent=n(Math.max(0,s.b-B),0);
+  if(!end){$('say').textContent='아직 살 금액이 없습니다';$('sub').textContent='가진 돈과 쓸 비율, 매수가를 확인해 주세요.';['eqn','figs','bars','etc','need'].forEach(k=>$(k).textContent='');draw();ticker();return}
+  const even=end.avg/(1-fe),f=list[0].p,drop=(1-end.avg/f)*100,v=end.at(s.d);
+  $('say').textContent=`다 사면 평단은 ${pr(end.avg)}입니다`;
+  $('sub').textContent=`${pr(even)} 위에서 팔면 수수료를 빼고도 이익입니다.`+(Q0?` 지금 평단 ${pr(s.ha)}에서 ${end.avg<=s.ha?n((1-end.avg/s.ha)*100,1)+'% 내려갑니다.':n((end.avg/s.ha-1)*100,1)+'% 올라갑니다.'}`:drop>.05?` 첫 매수가보다 ${n(drop,1)}% 낮은 평단입니다.`:'');
+  $('eqn').textContent=s.r>100?'가진 돈보다 많이 사는 계획입니다. 현물은 가진 돈까지만 살 수 있으니 비율을 100% 아래로 낮추세요.':'현물은 청산과 펀딩비가 없습니다.';
+  const gain=v-put;
+  $('figs').innerHTML=[['평단',pr(end.avg)],['본전 가격',pr(even)],['총 수량',n(end.Q,6)],[`${pr(s.d)}일 때 잔고`,n(v,0)],[`${pr(s.d)}일 때 손익`,`${gain>0?'+':''}${n(gain,0)} (${gain>0?'+':''}${n(gain/put*100,1)}%)`,gain<0]].map(([k,x,b])=>`<div><dt>${k}</dt><dd${b?' class="bad"':''}>${x}</dd></div>`).join('');
+  $('need').textContent=`다 산 뒤 코인에서 ${n(s.g,1)}% 수익을 내려면 ${pr(even*(1+s.g/100))}에 팔아야 합니다.`;
+  const X=list.map((o,k)=>[`${k+1}차까지만 하락했을 때의 잔고`,o.p,o.at(o.p),o.at(s.t)]),mx=Math.max(...X.flatMap(x=>[x[2],x[3]]),1),bar=(k,x,c)=>`<div class="bar ${c}"><span>${k}</span><i style="width:${Math.max(0,x/mx*100)}%"></i><b>${n(x,0)}</b></div>`;
+  $('bars').innerHTML=X.map(([k,p,x,y])=>`<h3>${k}</h3>${bar(`${pr(p)}일 때`,x,'stop')}${bar(`${pr(s.t)}일 때`,y,'')}`).join('');
+  const once=s.b-B+(B/f*(1-fe)+Q0)*s.t*(1-fe);
+  $('etc').textContent=`잔고는 남긴 현금과 코인을 모두 판 금액을 합친 값이며 수수료를 뺐습니다. 나누지 않고 첫 매수가에 한 번에 샀다면 ${pr(s.t)}에서 ${n(once,0)}입니다.`;
+  draw();ticker();
+}
+function near(){const a=res&&res.list[0];return px>0&&!!a&&px/a.p>.5&&px/a.p<2}
+function draw(){
+  const g=$('chart'),W=g.clientWidth,H=380,T=30,B=30,{list}=res;
+  if(!W||!list.length){g.innerHTML='';return}
+  const all=list.flatMap(o=>[o.p,o.avg]),hi=Math.max(...all),lo=Math.min(...all),y=v=>hi===lo?H/2:T+(hi-v)/(hi-lo)*(H-T-B-34),cw=W/list.length,bw=Math.min(cw*.72,90),tight=cw<56;
+  let h='';
+  list.forEach((o,k)=>{
+    const x=cw*k+cw/2,top=y(Math.max(o.avg,o.p)),bot=Math.max(top+4,y(Math.min(o.avg,o.p))),e=tight&&k===list.length-1,lab=!tight||!k||e,lx=e?W:!k&&tight?0:x,an=e?'end':!k&&tight?'start':'middle',big=bot-top;
+    h+=`<rect x="${x-bw/2}" y="${top}" width="${bw}" height="${big}" fill="var(--teal)"/>`;
+    if(lab)h+=`<text class="halo" x="${lx}" y="${top-8}" text-anchor="${an}">${pr(Math.max(o.avg,o.p))}</text><text class="halo" x="${lx}" y="${bot+18}" text-anchor="${an}" style="fill:var(--red)">${pr(Math.min(o.avg,o.p))}</text>`;
+    if(big>26&&bw>=40&&o.up>0)h+=`<text x="${x}" y="${top+big/2+5}" text-anchor="middle" style="fill:var(--on)">${n(o.up*100,1)}%</text>`;
+    h+=`<text x="${x}" y="${H-6}" text-anchor="middle">${k+1}${cw<34?'':'차'}</text>`;
+  });
+  g.innerHTML=h;
+}
+function ticker(){
+  if(!px)return;
+  const old=Date.now()-seen>20000;
+  $('live').className=old?'old':'';$('lp').textContent=n(px,1);$('lb').hidden=old;
+  let m=old?`연결이 끊겨 ${new Date(seen).toLocaleTimeString('ko-KR',{hour12:false})} 시세에서 멈췄습니다. 다시 연결하는 중입니다.`:'';
+  if(!old&&!near())m=res.end?'플랜 가격대가 비트코인 현재가와 많이 달라 비교하지 않습니다.':'';
+  else if(!old){
+    const up=res.list.filter(o=>o.p>px).length,nx=res.list.find(o=>o.p<=px),a=res.end.avg;
+    if(up)m+=`현재가보다 높은 지정가 주문 ${up}개는 걸자마자 체결됩니다. `;
+    if(nx)m+=`다음 매수가 ${pr(nx.p)}까지 ${n((1-nx.p/px)*100,1)}% 남았습니다. `;
+    m+=`다 샀을 때의 평단은 현재가보다 ${n(Math.abs(1-a/px)*100,1)}% ${a<=px?'낮습니다':'높습니다'}.`;
+  }
+  if($('lt').textContent!==m)$('lt').textContent=m;
+}
+let fails=0;
+async function poll(){
+  const c=new AbortController(),g=setTimeout(()=>c.abort(),8000);
+  try{const d=await(await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{signal:c.signal})).json(),p=+d.price;if(!(p>0))throw 0;px=p;seen=Date.now();fails=0;$('lr').hidden=true}catch(e){fails++}
+  clearTimeout(g);
+  if(!seen&&fails>=2){$('lt').textContent='이곳에서는 실시간 시세를 불러올 수 없습니다. 매수가는 직접 입력해 주세요. 계산은 똑같이 됩니다.';$('lr').hidden=false;return}
+  ticker();setTimeout(poll,fails?Math.min(30000,3000*fails):3000);
+}
+$('lr').onclick=()=>{fails=0;$('lr').hidden=true;$('lt').textContent='시세에 연결하는 중입니다.';poll()};
+
+function split(c,live){
+  const a=num($('g1').value),b=num($('g2').value)||a;if(!a)return;
+  s.k=+$('gk').value;s.rows=c>1?shares(Math.max(a,b),Math.min(a,b),c,s.k):[[a,100]];fill();if(!live)commit();
+}
+$('cnt').innerHTML=Array.from({length:10},(_,i)=>`<button data-n="${i+1}" aria-label="${i+1}번에 나눠 사기">${i+1}</button>`).join('');
+$('cnt').onclick=e=>{if(e.target.dataset.n)split(+e.target.dataset.n)};
+['g1','g2'].forEach(k=>$(k).onchange=()=>split(s.rows.length));
+$('gk').oninput=()=>split(s.rows.length,1);$('gk').onchange=commit;
+$('kp').onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){$('gk').value=k;split(s.rows.length)}};
+$('lb').onclick=()=>{const p=+px.toFixed(1);$('g1').value=raw(p);if(!(num($('g2').value)<p))$('g2').value=raw(+(p*.84).toPrecision(3));split(s.rows.length)};
+document.addEventListener('focusin',e=>{if(e.target.dataset.i)snap=copy(s.rows)});
+document.addEventListener('input',e=>{
+  const t=e.target,v=num(t.value),i=+t.dataset.i;
+  if(t.id==='rs')s.r=v;
+  else if(F.includes(t.id))s[t.id]=t.id==='fee'?Math.min(v,20):v;
+  else if(t.dataset.c==='p')s.rows[i][0]=v;
+  else if(t.dataset.c==='a'){const A=s.rows.map((r,j)=>j===i?v:s.b*s.r/100*r[1]/100),T=sum(A);if(T&&s.b){s.rows.forEach((r,j)=>r[1]=A[j]/T*100);s.r=T/s.b*100}else s.r=0}
+  else if(t.dataset.c==='c'){const c=s.rows.length>1?Math.min(v,100):100,b=snap||s.rows,rest=sum(b.map((r,j)=>j===i?0:r[1]));s.rows.forEach((r,j)=>r[1]=j===i?c:rest?b[j][1]/rest*(100-c):(100-c)/(b.length-1))}
+  else return;
+  sync();show();
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='rs'||F.includes(t.id)||t.dataset.i){if(t.dataset.i)snap=copy(s.rows);sync(1);commit()}});
+$('rows').onclick=e=>{const d=e.target.dataset.del;if(d===undefined||s.rows.length<2)return;s.rows.splice(d,1);const T=sum(s.rows.map(r=>r[1]));s.rows.forEach(r=>r[1]=T?r[1]/T*100:100/s.rows.length);done()};
+$('add').onclick=()=>{const r=s.rows,a=r[r.length-1],b=r[r.length-2],c=100/(r.length+1);r.forEach(x=>x[1]*=1-c/100);r.push([b&&b[0]>a[0]&&2*a[0]>b[0]?+(2*a[0]-b[0]).toPrecision(6):+(a[0]*.96).toPrecision(5),c]);done();$('p'+(r.length-1)).focus()};
+$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();s=JSON.parse(last);done()};
+$('reset').onclick=()=>{s=demo();done()};
+$('copy').onclick=async()=>{
+  const b=$('copy'),t=res.list.map((o,k)=>`${k+1}차 ${pr(o.p)}에 ${n(o.a,2)}어치 (${n(o.q,6)}개), 평단 ${pr(o.avg)}`).join('\n');
+  try{await navigator.clipboard.writeText(`현물 분할 매수, 쓰는 돈 ${n(res.B,2)}\n${t}`);b.textContent='복사했습니다'}catch(e){b.textContent='복사가 막혀 있습니다'}
+  setTimeout(()=>b.textContent='플랜 복사',1800);
+};
+if(s.hq)$('own').open=true;
+done();poll();setInterval(ticker,3000);
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+}
+</script>
+</body>
+</html>
