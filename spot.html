@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bitcoin DCA Calculator: Average Price and Break-Even (Spot)</title>
-<meta name="description" content="Free spot DCA calculator. Plan up to 10 Bitcoin buys and see your average price, break-even and balance at a target price, including coins you already own. Works for stocks too.">
+<meta name="description" content="Free spot DCA calculator. Plan up to 10 Bitcoin buys and see your average price, break-even and balance at a target price, including coins you already own.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="calc.css">
@@ -18,22 +18,21 @@
 <header class="band deep">
 <div class="lang"><span>Language</span><a href="spot.html" lang="en" hreflang="en" data-lang="en" aria-current="true">English</a><a href="spot-ko.html" lang="ko" hreflang="ko" data-lang="ko">한국어</a></div>
 <nav><h1>Spot DCA calculator</h1><div><a href="#plan">Buy plan</a><a href="#outcome">Outcomes</a><a href="#alert">Alerts</a><a href="#guide">Terms</a></div></nav>
-<div class="mode"><a href="index.html">Futures</a><a href="spot.html" aria-current="page">Spot &amp; stocks</a></div>
-<form id="pick"></form>
+<div class="mode"><a href="index.html">Futures</a><a href="spot.html" aria-current="page">Spot</a></div>
 <div id="live">
-<div><span class="soft" id="ln">Bitcoin price (Binance spot)</span><b id="lp">–</b></div>
+<div><span class="soft">Bitcoin price (Binance spot)</span><b id="lp">–</b></div>
 <p id="lt">Connecting to live prices.</p>
 <button id="lb" hidden>Use as first buy price</button><button id="lr" hidden>Reconnect</button>
 </div>
 <div class="hero">
 <div>
 <div class="two">
-<label for="b">Your cash<span id="cu"></span><input id="b" inputmode="decimal"></label>
+<label for="b">Your cash<input id="b" inputmode="decimal"></label>
 <label for="fee">Trading fee (%)<input id="fee" inputmode="decimal"></label>
 </div>
 <div class="ratio"><label for="r">Share to spend</label><span><input id="r" inputmode="decimal">%</span></div>
 <input type="range" id="rs" min="0" max="100" step="0.5" aria-label="Adjust share to spend">
-<div class="split"><span>Spent on buys<b id="used"></b></span><span>Kept as cash<b id="kept"></b></span></div>
+<div class="split"><span>Spent on coins<b id="used"></b></span><span>Kept as cash<b id="kept"></b></span></div>
 </div>
 <div>
 <p id="say" role="status"></p>
@@ -66,7 +65,7 @@
 <div id="rows"></div>
 <div class="acts"><button id="add">Add order</button><button id="undo">Undo</button><button id="reset">Reset to example</button><button id="copy" class="go">Copy plan</button></div>
 <details id="own">
-<summary>Already own some?</summary>
+<summary>Already own some coins?</summary>
 <div class="set">
 <label for="hq">Quantity you own<input id="hq" inputmode="decimal"></label>
 <label for="ha">Current average price<input id="ha" inputmode="decimal"></label>
@@ -95,7 +94,7 @@
 <div><h3>Break-even</h3><p>The price that returns what you spent even after the selling fee. It is slightly above your average price.</p></div>
 <div><h3>Weighting</h3><p>Quantity is split by the buy number raised to a power. At 0 every buy is the same quantity. It is a rule for dividing orders, not an optimal answer.</p></div>
 <div><h3>How spot differs from futures</h3><p>Spot uses no borrowed money, so there is no liquidation and no funding. You only gain on the amount you bought, and its value falls when price falls.</p></div>
-<div><h3>What is left out</h3><p>Stocks are calculated in whole shares. Withdrawal fees, taxes, price differences between exchanges and minimum order sizes are not included.</p></div>
+<div><h3>What is left out</h3><p>Withdrawal fees, taxes, price differences between exchanges and minimum order sizes are not included.</p></div>
 </div>
 </section>
 </main>
@@ -103,7 +102,6 @@
 <p>These are calculations based on your inputs, not investment advice. You can lose money on spot when price falls.</p>
 <p class="links"><a href="index.html">Futures calculator</a> <a href="averaging-down.html">Averaging down guide</a> <a href="about.html">About and contact</a> <a href="privacy.html">Privacy policy</a></p>
 </footer>
-<script src="pick.js"></script>
 <script src="alert.js"></script>
 <script src="spot.js"></script>
 </body>
