@@ -13,6 +13,7 @@ const ok=s=>s&&F.every(k=>Number.isFinite(s[k]))&&Array.isArray(s.rows)&&s.rows.
 function fromQty(s,list){const a=list.map(([p,q])=>p*q),T=sum(a);if(!T||!s.w||!s.l){if(!T)s.r=0;return}s.rows=list.map(([p],i)=>[p,a[i]/T*100]);s.r=T/s.l/s.w*100}
 const base={w:2000,l:10,r:50.5,floor:40000,f:.01,m:.4,t:100000,fee:.05,stop:38000,x:35000,k:1.5,rows:[]};
 const demo=()=>{const s={...base};fromQty(s,[[47700,.01],[45800,.02],[43900,.04],[42000,.07],[40100,.1]]);s.r=50.5;return s};
+const cur=()=>Pick.of(s&&s.a),nm=()=>Pick.name(cur()),pf=v=>n(v,v>=1000?1:v>=1?3:8);
 let s=get(KEY),hist=[],last,res,snap=null,px=0,rate=0,seen=0,plans=get(PK,[]);
 if(!ok(s)){const o=get('liqcalc1');s=demo();if(o&&Array.isArray(o.rows)&&o.rows.length){const c={...base};['w','l','floor','f','m','t'].forEach(k=>{if(Number.isFinite(o[k]))c[k]=o[k]});c.rows=o.rows;fromQty(c,o.rows);if(ok(c))s=c}}
 if(!Array.isArray(plans))plans=[];plans=plans.filter(p=>p&&ok(p.s));
@@ -48,7 +49,7 @@ function sync(all){
   $('rs').value=Math.min(100,s.r);$('rs').style.setProperty('--p',Math.min(100,s.r)+'%');
 }
 function commit(){const j=JSON.stringify(s);if(j!==last){hist.push(last);if(hist.length>50)hist.shift();last=j}put(KEY,s);$('undo').disabled=!hist.length}
-function fill(){rows();sync(1);show()}
+function fill(){rows();sync(1);show();feed()}
 function done(){fill();commit()}
 
 function show(){
@@ -116,20 +117,22 @@ function draw(){
 // 현재가가 플랜 가격대와 비슷할 때만 비교한다 (다른 코인을 넣은 경우 제외)
 function near(){const a=res&&res.list[0];return px>0&&!!a&&px/a.p>.5&&px/a.p<2}
 function ticker(){
+  const a=cur();$('ln').textContent=a.c?tr(`${nm()} 현재가 (바이낸스 선물 시장 평균가)`,`${nm()} price (Binance Futures mark price)`):tr(`${nm()} (직접 넣은 가격)`,`${nm()} (price you entered)`);
+  if(!a.c){$('live').className='';$('lp').textContent=pf(a.p);$('lb').hidden=$('lr').hidden=true;$('lt').textContent=tr('이 코인은 실시간 시세와 가격 알림이 없습니다. 가격이 바뀌면 위에 다시 넣어주세요.','Live prices and alerts are not available for this coin. Enter the new price above when it changes.');return}
   if(!px)return;
   const old=Date.now()-seen>10000,at=new Date(seen).toLocaleTimeString(tr('ko-KR','en-GB'),{hour12:false});
-  $('live').className=old?'old':'';$('lp').textContent=n(px,1);$('lb').hidden=old;
+  $('live').className=old?'old':'';$('lp').textContent=pf(px);$('lb').hidden=old;
   let m=old?tr(`연결이 끊겨 ${at} 시세에서 멈췄습니다. 다시 연결하는 중입니다.`,`Connection lost. Showing the price from ${at}. Reconnecting.`):'';
   if(!old&&near()){
     const L=res.list,up=L.filter(o=>o.p>px).length,nx=L.find(o=>o.p<=px),q=res.end.liq;
     if(up)m+=tr(`현재가보다 높은 주문 ${up}개는 걸자마자 체결됩니다. `,`Orders above the current price, which would fill right away: ${up}. `);
     if(nx)m+=tr(`다음 매수가 ${pr(nx.p)}까지 ${n((1-nx.p/px)*100,1)}% 남았습니다. `,`The next buy at ${pr(nx.p)} is ${n((1-nx.p/px)*100,1)}% below. `);
     if(q&&q<px)m+=tr(`다 샀을 때의 청산가까지는 ${n((1-q/px)*100,1)}%입니다. `,`Liquidation after all buys is ${n((1-q/px)*100,1)}% below. `);
-  }else if(!old)m=tr('플랜 가격대가 비트코인 현재가와 많이 달라 비교하지 않습니다. ','Your plan prices are far from the current Bitcoin price, so they are not compared. ');
+  }else if(!old)m=tr('플랜 가격대가 현재가와 많이 달라 비교하지 않습니다. ','Your plan prices are far from the current price, so they are not compared. ');
   if(!old)m+=tr(`현재 펀딩비 ${n(rate*100,4)}%.`,`Current funding rate ${n(rate*100,4)}%.`);
   if($('lt').textContent!==m)$('lt').textContent=m;
 }
-function list(){$('plans').innerHTML=plans.map((p,i)=>{const c=calc(p.s).end;return`<li><span><b>${esc(p.n)}</b><br><span class="soft">${tr(`${n(p.s.w,0)} USDT, 비율 ${n(p.s.r,1)}%, 설정 ${n(p.s.l,1)}배, 청산가 ${c?liqT(c):'없음'}`,`${n(p.s.w,0)} USDT, ${n(p.s.r,1)}% ratio, ${n(p.s.l,1)}x leverage, liquidation ${c?liqT(c):'none'}`)}</span></span><button data-load="${i}">${tr('불러오기','Load')}</button><button data-rm="${i}">${tr('삭제','Delete')}</button></li>`}).join('')||`<li class="soft">${tr('아직 저장한 플랜이 없습니다.','No saved plans yet.')}</li>`}
+function list(){$('plans').innerHTML=plans.map((p,i)=>{const c=calc(p.s).end;return`<li><span><b>${esc(p.n)}</b><br><span class="soft">${esc(Pick.name(Pick.of(p.s.a)))}, ${tr(`${n(p.s.w,0)} USDT, 비율 ${n(p.s.r,1)}%, 설정 ${n(p.s.l,1)}배, 청산가 ${c?liqT(c):'없음'}`,`${n(p.s.w,0)} USDT, ${n(p.s.r,1)}% ratio, ${n(p.s.l,1)}x leverage, liquidation ${c?liqT(c):'none'}`)}</span></span><button data-load="${i}">${tr('불러오기','Load')}</button><button data-rm="${i}">${tr('삭제','Delete')}</button></li>`}).join('')||`<li class="soft">${tr('아직 저장한 플랜이 없습니다.','No saved plans yet.')}</li>`}
 
 document.addEventListener('focusin',e=>{if(e.target.dataset.i)snap=JSON.parse(JSON.stringify(s.rows))});
 document.addEventListener('input',e=>{
@@ -169,35 +172,47 @@ $('best').onclick=()=>{
   if(r>0&&s.w&&s.l){s.r=r;sync(1);show();commit();$('bestmsg').textContent=tr(`${n(r,1)}%를 적용했습니다. 한계값이지 권장값은 아닙니다.`,`Applied ${n(r,1)}%. This is the limit, not a recommendation.`)}
   else $('bestmsg').textContent=tr('조건에 맞는 비율이 없습니다. 설정 배율을 낮추거나 상한을 올려보세요.','No ratio meets this. Try lower leverage or a higher limit.');
 };
-$('keep').onclick=()=>{const b=$('keep');plans.unshift({n:$('pn').value.trim()||tr(`비율 ${n(s.r,1)}% 플랜`,`${n(s.r,1)}% ratio plan`),s:JSON.parse(JSON.stringify(s))});plans=plans.slice(0,20);b.textContent=put(PK,plans)?tr('저장했습니다','Saved'):tr('저장이 막혀 있습니다','Saving is blocked');$('pn').value='';list();setTimeout(()=>b.textContent=tr('저장','Save'),1800)};
+$('keep').onclick=()=>{const b=$('keep');plans.unshift({n:$('pn').value.trim()||tr(`${nm()} 비율 ${n(s.r,1)}% 플랜`,`${nm()} ${n(s.r,1)}% ratio plan`),s:JSON.parse(JSON.stringify(s))});plans=plans.slice(0,20);b.textContent=put(PK,plans)?tr('저장했습니다','Saved'):tr('저장이 막혀 있습니다','Saving is blocked');$('pn').value='';list();setTimeout(()=>b.textContent=tr('저장','Save'),1800)};
 $('copy').onclick=async()=>{
   const b=$('copy'),t=res.list.map((o,k)=>tr(`${k+1}차 ${pr(o.p)} × ${raw(o.q)}개: `,`Buy ${k+1}: ${raw(o.q)} at ${pr(o.p)}, `)+(o.skip?tr('도달 못 함','not reached'):tr(`평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}, 실제 ${n(o.lev,1)}배, 청산가 ${liqT(o)}`,`average ${pr(o.avg)}, break-even ${pr(o.even)}, effective ${n(o.lev,1)}x, liquidation ${liqT(o)}`))).join('\n');
-  try{await navigator.clipboard.writeText(tr(`보유 ${n(s.w,2)} USDT, 증거금 비율 ${n(s.r,1)}%, 설정 ${n(s.l,1)}배, 크로스`,`${n(s.w,2)} USDT, ${n(s.r,1)}% margin ratio, ${n(s.l,1)}x leverage, cross margin`)+'\n'+t);b.textContent=tr('복사했습니다','Copied')}catch(e){b.textContent=tr('복사가 막혀 있습니다','Copying is blocked')}
+  try{await navigator.clipboard.writeText(tr(`${nm()}, 보유 ${n(s.w,2)} USDT, 증거금 비율 ${n(s.r,1)}%, 설정 ${n(s.l,1)}배, 크로스`,`${nm()}, ${n(s.w,2)} USDT, ${n(s.r,1)}% margin ratio, ${n(s.l,1)}x leverage, cross margin`)+'\n'+t);b.textContent=tr('복사했습니다','Copied')}catch(e){b.textContent=tr('복사가 막혀 있습니다','Copying is blocked')}
   setTimeout(()=>b.textContent=tr('플랜 복사','Copy plan'),1800);
 };
 function tick(p,r){p=+p;if(!(p>0))return;px=p;rate=+r||0;seen=Date.now();$('lr').hidden=true;ticker();draw();alarm(px)}
-let fails=0,sock=null,timer=0;
+let fails=0,sock=null,timer=0,gen=0,on;
+// 종목이 바뀌면 이전 시세를 버리고 새 종목의 시세를 받는다
+function feed(){
+  const c=cur().c;
+  if(c!==on){
+    const first=on===undefined,w=sock;on=c;gen++;clearTimeout(timer);sock=null;try{w&&w.close()}catch(e){}px=rate=seen=fails=0;
+    $('live').className='';$('lp').textContent='–';$('lb').hidden=$('lr').hidden=true;$('lt').textContent=tr('시세에 연결하는 중입니다.','Connecting to live prices.');
+    if(!first){alarm.reset();draw()}
+    if(c)connect();
+  }
+  ticker();
+}
 function connect(){
-  clearTimeout(timer);let ended=false,got=false,w=null;
+  const my=gen;clearTimeout(timer);let ended=false,got=false,w=null;
   const stop=()=>{
-    if(ended)return;ended=true;clearTimeout(guard);if(sock===w)sock=null;try{w&&w.close()}catch(e){}
+    if(ended)return;ended=true;clearTimeout(guard);if(sock===w)sock=null;try{w&&w.close()}catch(e){}if(my!==gen)return;
     fails=got?0:fails+1;
     // 웹소켓이 안 되면 일반 요청으로 한 번 받아 본다
-    fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').then(r=>r.json()).then(d=>{if(!(+d.markPrice>0))throw 0;fails=0;tick(d.markPrice,d.lastFundingRate)}).catch(()=>{}).finally(()=>{
+    fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol='+on+'USDT').then(r=>r.json()).then(d=>{if(my!==gen||!(+d.markPrice>0))throw 0;fails=0;tick(d.markPrice,d.lastFundingRate)}).catch(()=>{}).finally(()=>{
+      if(my!==gen)return;
       if(!seen&&fails>=2){$('lt').textContent=tr('이곳에서는 실시간 시세를 불러올 수 없습니다. 매수가는 직접 입력해 주세요. 계산은 똑같이 됩니다.','Live prices are not available here. Enter buy prices yourself and everything else works the same.');$('lr').hidden=false;return}
       timer=setTimeout(connect,Math.min(30000,3000*(fails+1)));ticker();
     });
   };
   let guard=setTimeout(stop,10000);
   try{
-    w=sock=new WebSocket('wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s');
-    w.onmessage=e=>{if(ended)return;got=true;clearTimeout(guard);guard=setTimeout(stop,15000);try{const d=JSON.parse(e.data);tick(d.p,d.r)}catch(x){}};
+    w=sock=new WebSocket('wss://fstream.binance.com/market/ws/'+on.toLowerCase()+'usdt@markPrice@1s');
+    w.onmessage=e=>{if(ended||my!==gen)return;got=true;clearTimeout(guard);guard=setTimeout(stop,15000);try{const d=JSON.parse(e.data);tick(d.p,d.r)}catch(x){}};
     w.onerror=w.onclose=stop;
   }catch(e){stop()}
 }
 $('lr').onclick=()=>{fails=0;$('lr').hidden=true;$('lt').textContent=tr('시세에 연결하는 중입니다.','Connecting to live prices.');connect()};
-$('lb').onclick=()=>{const p=+px.toFixed(1);$('g1').value=raw(p);if(!(num($('g2').value)<p))$('g2').value=raw(+(p*.84).toPrecision(3));split(s.rows.length)};
-const alarm=makeAlerts({key:'liqcalc-alert',ready:()=>{const a=res&&res.list[0];return px>0&&!!a&&px>a.p*.3&&px<Math.max(a.p*2,s.t*1.2)},groups:[['b',tr('매수가','Buy prices'),true],['e',tr('손익분기점','Break-even'),false],['t',tr('목표가와 손절가','Target and stop'),true],['q',tr('청산가 5% 앞','5% before liquidation'),true]],levels:low=>{
+$('lb').onclick=()=>{const p=+px.toPrecision(6);$('g1').value=raw(p);if(!(num($('g2').value)<p))$('g2').value=raw(+(p*.84).toPrecision(3));split(s.rows.length)};
+const alarm=makeAlerts({key:'liqcalc-alert',asset:()=>({n:nm(),live:!!cur().c}),ready:()=>{const a=res&&res.list[0];return px>0&&!!a&&px>a.p*.3&&px<Math.max(a.p*2,s.t*1.2)},groups:[['b',tr('매수가','Buy prices'),true],['e',tr('손익분기점','Break-even'),false],['t',tr('목표가와 손절가','Target and stop'),true],['q',tr('청산가 5% 앞','5% before liquidation'),true]],levels:low=>{
   const L=res.live,e=res.end,got=L.filter(o=>o.p>=low).pop();if(!e)return[];
   const a=L.map((o,k)=>({g:'b',dir:-1,p:o.p,name:tr(`${k+1}차 매수가`,`Buy ${k+1} price`),body:tr(`${k+1}차까지 사면 평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}, 청산가 ${liqT(o)}입니다.`,`After buy ${k+1}: average ${pr(o.avg)}, break-even ${pr(o.even)}, liquidation ${liqT(o)}.`)}));
   if(got)a.push({g:'e',dir:1,p:got.even,name:tr(`${L.indexOf(got)+1}차까지의 손익분기점`,`Break-even through buy ${L.indexOf(got)+1}`),body:tr('이 위에서 팔면 수수료를 빼고도 이익입니다. 펀딩비는 따로입니다.','Selling above this is a profit after trading fees. Funding is not included.')});
@@ -205,6 +220,11 @@ const alarm=makeAlerts({key:'liqcalc-alert',ready:()=>{const a=res&&res.list[0];
   if(e.liq)a.push({g:'q',dir:-1,p:e.liq/.95,name:tr('청산 주의','Liquidation warning'),body:tr(`플랜대로 샀다면 청산가 ${pr(e.liq)}까지 약 5% 남았습니다.`,`If you bought as planned, liquidation at ${pr(e.liq)} is about 5% away.`)});
   return a;
 }});
-done();list();connect();setInterval(ticker,2000);
+done();list();setInterval(ticker,2000);
+Pick.make({stocks:false,url:'https://fapi.binance.com/fapi/v1/premiumIndex?symbol=',live:c=>c===on&&Date.now()-seen<10000?px:0,done:(a,P)=>{
+  const v=x=>Pick.round(a,P*x);
+  s.a=a;P=v(1);s.floor=v(.84);s.stop=v(.8);s.t=v(1.3);s.x=v(.73);$('g1').value=raw(P);$('g2').value=raw(v(.84));split(s.rows.length);
+  return tr(`${Pick.name(a)} 플랜을 짰습니다. ${pr(P)}에서 ${pr(v(.84))}까지 ${s.rows.length}번에 나눕니다. 폭과 횟수는 아래에서 바꾸세요.`,`Plan made for ${Pick.name(a)}: ${s.rows.length} buys from ${pr(P)} down to ${pr(v(.84))}. Change the range and count below.`)+(a.c==='BTC'?'':tr(' 유지증거금률은 코인마다 다르니 거래소에서 확인해 수수료와 거래소 조건에 넣어주세요.',' Maintenance margin differs by coin, so check your exchange and set it under Fees and exchange terms.'));
+}});
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 }

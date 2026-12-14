@@ -19,9 +19,10 @@
 <header class="band deep">
 <div class="lang"><span>Language</span><a href="index.html" lang="en" hreflang="en" data-lang="en">English</a><a href="index-ko.html" lang="ko" hreflang="ko" data-lang="ko" aria-current="true">한국어</a></div>
 <nav><h1>분할 매수 청산가 계산기</h1><div><a href="#plan">매수 플랜</a><a href="#compare">비율 비교</a><a href="#outcome">손익</a><a href="#alert">알림</a><a href="#saved">저장</a><a href="#guide">용어</a></div></nav>
-<div class="mode"><a href="index-ko.html" aria-current="page">선물 계산기</a><a href="spot-ko.html">현물 계산기</a></div>
+<div class="mode"><a href="index-ko.html" aria-current="page">선물 계산기</a><a href="spot-ko.html">현물·주식 계산기</a></div>
+<form id="pick"></form>
 <div id="live">
-<div><span class="soft">비트코인 현재가 (바이낸스 선물 시장 평균가)</span><b id="lp">–</b></div>
+<div><span class="soft" id="ln">비트코인 현재가 (바이낸스 선물 시장 평균가)</span><b id="lp">–</b></div>
 <p id="lt">시세에 연결하는 중입니다.</p>
 <button id="lb" hidden>현재가를 첫 매수가로</button><button id="lr" hidden>다시 연결</button>
 </div>
@@ -132,6 +133,7 @@
 <p>실제 주문 뒤에는 거래소 화면에 나오는 청산가를 기준으로 확인하세요.</p>
 <p class="links"><a href="about-ko.html">소개와 문의</a> <a href="privacy-ko.html">개인정보처리방침</a></p>
 </footer>
+<script src="pick.js"></script>
 <script src="alert.js"></script>
 <script src="futures.js"></script>
 </body>
