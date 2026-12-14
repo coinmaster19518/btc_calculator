@@ -13,7 +13,7 @@ const ok=s=>s&&F.every(k=>Number.isFinite(s[k]))&&Array.isArray(s.rows)&&s.rows.
 function fromQty(s,list){const a=list.map(([p,q])=>p*q),T=sum(a);if(!T||!s.w||!s.l){if(!T)s.r=0;return}s.rows=list.map(([p],i)=>[p,a[i]/T*100]);s.r=T/s.l/s.w*100}
 const base={w:2000,l:10,r:50.5,floor:40000,f:.01,m:.4,t:100000,fee:.05,stop:38000,x:35000,k:1.5,rows:[]};
 const demo=()=>{const s={...base};fromQty(s,[[47700,.01],[45800,.02],[43900,.04],[42000,.07],[40100,.1]]);s.r=50.5;return s};
-let s=get(KEY),hist=[],last,res,snap=null,px=0,rate=0,seen=0,plans=get(PK,[]);
+let s=get(KEY),hist=[],last,res,snap=null,px=0,rate=0,seen=0,backup=false,direct=false,plans=get(PK,[]);
 if(!ok(s)){const o=get('liqcalc1');s=demo();if(o&&Array.isArray(o.rows)&&o.rows.length){const c={...base};['w','l','floor','f','m','t'].forEach(k=>{if(Number.isFinite(o[k]))c[k]=o[k]});c.rows=o.rows;fromQty(c,o.rows);if(ok(c))s=c}}
 if(!Array.isArray(plans))plans=[];plans=plans.filter(p=>p&&ok(p.s));
 if(!Number.isFinite(s.k))s.k=1.5;last=JSON.stringify(s);
@@ -129,7 +129,7 @@ function ticker(){
     if(nx)m+=tr(`다음 매수가 ${pr(nx.p)}까지 ${n((1-nx.p/px)*100,1)}% 남았습니다. `,`The next buy at ${pr(nx.p)} is ${n((1-nx.p/px)*100,1)}% below. `);
     if(q&&q<px)m+=tr(`전량 매수했을 때의 청산가까지는 ${n((1-q/px)*100,1)}%입니다. `,`Liquidation after all buys is ${n((1-q/px)*100,1)}% below. `);
   }else if(!old)m=tr('플랜 가격대가 비트코인 현재가와 많이 달라 비교하지 않습니다. ','Your plan prices are far from the current Bitcoin price, so they are not compared. ');
-  if(!old)m+=tr(`현재 펀딩비 ${n(rate*100,4)}%.`,`Current funding rate ${n(rate*100,4)}%.`);
+  if(!old)m+=backup?tr('바이낸스에 연결되지 않아 코인베이스 현물 가격을 보여줍니다. 선물 가격과 조금 다를 수 있습니다.','Binance is not available here, so this is the Coinbase spot price. Futures prices can differ slightly.'):tr(`현재 펀딩비 ${n(rate*100,4)}%.`,`Current funding rate ${n(rate*100,4)}%.`);
   if($('lt').textContent!==m)$('lt').textContent=m;
 }
 function list(){$('plans').innerHTML=plans.map((p,i)=>{const c=calc(p.s).end;return`<li><span><b>${esc(p.n)}</b><br><span class="soft">${tr(`${n(p.s.w,0)} USDT, 비율 ${n(p.s.r,1)}%, 설정 ${n(p.s.l,1)}배, 청산가 ${c?liqT(c):'없음'}`,`${n(p.s.w,0)} USDT, ${n(p.s.r,1)}% ratio, ${n(p.s.l,1)}x leverage, liquidation ${c?liqT(c):'none'}`)}</span></span><button data-load="${i}">${tr('불러오기','Load')}</button><button data-rm="${i}">${tr('삭제','Delete')}</button></li>`}).join('')||`<li class="soft">${tr('아직 저장한 플랜이 없습니다.','No saved plans yet.')}</li>`}
@@ -178,20 +178,27 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(tr(`보유 ${n(s.w,2)} USDT, 증거금 비율 ${n(s.r,1)}%, 설정 ${n(s.l,1)}배, 크로스`,`${n(s.w,2)} USDT, ${n(s.r,1)}% margin ratio, ${n(s.l,1)}x leverage, cross margin`)+'\n'+t+'\n'+tr('btccalculator.co.kr에서 계산','Calculated at btccalculator.co.kr'));b.textContent=tr('복사했습니다','Copied')}catch(e){b.textContent=tr('복사가 막혀 있습니다','Copying is blocked')}
   setTimeout(()=>b.textContent=tr('플랜 복사','Copy plan'),1800);
 };
-function tick(p,r){p=+p;if(!(p>0))return;px=p;rate=+r||0;seen=Date.now();$('lr').hidden=true;ticker();draw();alarm(px)}
-let fails=0,sock=null,timer=0;
+const tag=document.querySelector('#live .soft'),tagText=tag.textContent;
+function tick(p,r,from){p=+p;if(!(p>0))return;backup=from==='coinbase';if(!backup)direct=true;tag.textContent=backup?tr('비트코인 현재가 (코인베이스 현물, USD)','Bitcoin price (Coinbase spot, USD)'):tagText;px=p;rate=+r||0;seen=Date.now();$('lr').hidden=true;ticker();draw();alarm(px)}
+let fails=0,sock=null,timer=0,miss=0;
+// 코인베이스 가격을 5초마다 받는다. 세 번 연속 실패하면 바이낸스부터 다시 시도한다
+function follow(){
+  clearTimeout(timer);
+  coinbasePrice().then(p=>{miss=0;tick(p,0,'coinbase')}).catch(()=>{miss++}).finally(()=>{ticker();timer=setTimeout(miss>=3?connect:follow,5000)});
+}
 function connect(){
   clearTimeout(timer);let ended=false,got=false,w=null;
   const stop=()=>{
     if(ended)return;ended=true;clearTimeout(guard);if(sock===w)sock=null;try{w&&w.close()}catch(e){}
     fails=got?0:fails+1;
     // 웹소켓이 안 되면 일반 요청으로 한 번 받아 본다
-    fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').then(r=>r.json()).then(d=>{if(!(+d.markPrice>0))throw 0;fails=0;tick(d.markPrice,d.lastFundingRate)}).catch(()=>{}).finally(()=>{
+    fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').then(r=>r.json()).then(d=>{if(!(+d.markPrice>0))throw 0;fails=0;tick(d.markPrice,d.lastFundingRate)}).catch(()=>direct?0:coinbasePrice().then(p=>{fails=miss=0;tick(p,0,'coinbase')})).catch(()=>{}).finally(()=>{
+      if(backup&&!fails){timer=setTimeout(follow,5000);return}
       if(!seen&&fails>=2){$('lt').textContent=tr('이곳에서는 실시간 시세를 불러올 수 없습니다. 매수가는 직접 입력해 주세요. 계산은 똑같이 됩니다.','Live prices are not available here. Enter buy prices yourself and everything else works the same.');$('lr').hidden=false;return}
       timer=setTimeout(connect,Math.min(30000,3000*(fails+1)));ticker();
     });
   };
-  let guard=setTimeout(stop,10000);
+  let guard=setTimeout(stop,seen?10000:5000);
   try{
     w=sock=new WebSocket('wss://fstream.binance.com/market/ws/btcusdt@markPrice@1s');
     w.onmessage=e=>{if(ended)return;got=true;clearTimeout(guard);guard=setTimeout(stop,15000);try{const d=JSON.parse(e.data);tick(d.p,d.r)}catch(x){}};

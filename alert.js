@@ -1,5 +1,10 @@
 // 선물/현물 계산기가 함께 쓰는 가격 알림. 페이지가 열려 있는 동안만 동작한다.
 // groups: [[id, 이름, 처음 켜짐]], levels(low): [{g 그룹, dir -1 하락 도달 / 1 상승 도달, p 가격, name, body}], ready(): 플랜이 비트코인 가격대인지
+// 바이낸스가 막힌 나라(미국 등)에서 대신 쓰는 코인베이스 현물 가격
+async function coinbasePrice(){
+  const c=new AbortController(),g=setTimeout(()=>c.abort(),8000);
+  try{const p=+(await(await fetch('https://api.exchange.coinbase.com/products/BTC-USD/ticker',{signal:c.signal,cache:'no-store'})).json()).price;if(!(p>0))throw 0;return p}finally{clearTimeout(g)}
+}
 function makeAlerts({key,groups,levels,ready}){
   const tr=(ko,en)=>document.documentElement.lang==='ko'?ko:en,$=id=>document.getElementById(id),TOPIC='alert-topic',f=v=>v.toLocaleString('en-US',{maximumFractionDigits:v>=1000?0:v>=1?2:6});
   const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};

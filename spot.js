@@ -106,11 +106,15 @@ function ticker(){
   }
   if($('lt').textContent!==m)$('lt').textContent=m;
 }
-let fails=0;
+let fails=0,backup=false,direct=false;
+const tag=document.querySelector('#live .soft'),tagText=tag&&tag.textContent;
 async function poll(){
-  const c=new AbortController(),g=setTimeout(()=>c.abort(),8000);
-  try{const d=await(await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{signal:c.signal})).json(),p=+d.price;if(!(p>0))throw 0;px=p;seen=Date.now();fails=0;$('lr').hidden=true}catch(e){fails++}
+  const c=new AbortController(),g=setTimeout(()=>c.abort(),8000);let p=0;
+  // 바이낸스에 한 번도 연결되지 않으면 코인베이스 가격을 쓰고, 그것도 세 번 연속 실패하면 바이낸스부터 다시 시도한다
+  if(!backup)try{p=+(await(await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT',{signal:c.signal})).json()).price;if(p>0)direct=true;else p=0}catch(e){}
   clearTimeout(g);
+  if(!p&&!direct)try{p=await coinbasePrice();backup=true}catch(e){}
+  if(p){px=p;seen=Date.now();fails=0;$('lr').hidden=true;tag.textContent=backup?tr('비트코인 현재가 (코인베이스 현물, USD)','Bitcoin price (Coinbase spot, USD)'):tagText}else if(++fails>=3)backup=false;
   if(!seen&&fails>=2){$('lt').textContent=tr('이곳에서는 실시간 시세를 불러올 수 없습니다. 매수가는 직접 입력해 주세요. 계산은 똑같이 됩니다.','Live prices are not available here. Enter buy prices yourself and everything else works the same.');$('lr').hidden=false;return}
   ticker();if(!fails)alarm(px);setTimeout(poll,fails?Math.min(30000,3000*fails):3000);
 }
