@@ -15,8 +15,12 @@ function shares(hi,lo,c,k,u){
 const demo=()=>STOCK?tr({n:'',u:'KRW',px:50000,b:5000000,fee:.015,tax:.2,r:100,hq:0,ha:0,d:40000,t:65000,g:20,k:1.5,rows:shares(50000,42000,5,1.5,'KRW')},{n:'',u:'USD',px:200,b:10000,fee:0,tax:0,r:100,hq:0,ha:0,d:160,t:260,g:20,k:1.5,rows:shares(200,168,5,1.5,'USD')}):({b:2000,fee:.1,r:100,hq:0,ha:0,d:40000,t:100000,g:30,k:1.5,rows:shares(47700,40100,5,1.5)});
 let s,hist=[],last,res,snap=null,px=0,seen=0;
 try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!ok(s))s=demo();
+const saved=!!ok(s);
+if(!saved)s=demo();
 last=JSON.stringify(s);
+// 공유 링크로 들어오면 그 플랜을 보여주되, 고치기 전에는 저장된 플랜을 덮어쓰지 않는다
+const mine=last,gift=sharedPlan(s,ok);
+if(gift){hist.push(last);s=gift;last=JSON.stringify(s)}
 
 // 금액 a로 p에 살 때의 수량과 실제로 쓰는 돈. 코인은 수량에서, 주식은 현금에서 수수료가 나간다
 const buy=(a,p,fe)=>{if(!STOCK)return{q:a/p*(1-fe),a};const q=Math.floor(a/(p*(1+fe))+1e-9);return{q,a:q*p*(1+fe)}};
@@ -144,7 +148,7 @@ $('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();s=JSON.parse(last)
 $('reset').onclick=()=>{s=demo();done()};
 $('copy').onclick=async()=>{
   const b=$('copy'),t=res.list.map((o,k)=>tr(`${k+1}차 ${pr(o.p)}에 ${n(o.a,2)}어치 (${n(o.q,6)}${STOCK?'주':'개'}), 평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}`,`Buy ${k+1}: spend ${n(o.a,2)} at ${pr(o.p)} (${n(o.q,6)} ${STOCK?'shares':'coins'}), average ${pr(o.avg)}, break-even ${pr(o.even)}`)).join('\n');
-  try{await navigator.clipboard.writeText(tr(`${STOCK?s.n.trim()||'주식':'현물'} 분할 매수, 매수 금액 ${n(res.used,2)}`,`${STOCK?s.n.trim()||'Stock':'Spot'} DCA plan, spending ${n(res.used,2)}`)+'\n'+t);b.textContent=tr('복사했습니다','Copied')}catch(e){b.textContent=tr('복사가 막혀 있습니다','Copying is blocked')}
+  try{await navigator.clipboard.writeText(tr(`${STOCK?s.n.trim()||'주식':'현물'} 분할 매수, 매수 금액 ${n(res.used,2)}`,`${STOCK?s.n.trim()||'Stock':'Spot'} DCA plan, spending ${n(res.used,2)}`)+'\n'+t+'\n'+tr('btccalculator.co.kr에서 계산','Calculated at btccalculator.co.kr'));b.textContent=tr('복사했습니다','Copied')}catch(e){b.textContent=tr('복사가 막혀 있습니다','Copying is blocked')}
   setTimeout(()=>b.textContent=tr('플랜 복사','Copy plan'),1800);
 };
 if(s.hq)$('own').open=true;
@@ -164,6 +168,8 @@ const alarm=STOCK?null:makeAlerts({key:'spotcalc-alert',ready:()=>{const a=res&&
   a.push({g:'t',dir:1,p:s.t,name:tr('목표가','Target price'),body:tr('정해 둔 목표 가격입니다.','This is the target price you set.')});
   return a;
 }});
-done();if(!STOCK){poll();setInterval(ticker,3000)}
+if(gift){fill();$('undo').disabled=false}else done();
+setupShare({state:()=>s,received:!!gift,saved,restore:()=>{s=JSON.parse(mine);done()}});
+if(!STOCK){poll();setInterval(ticker,3000)}
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 }

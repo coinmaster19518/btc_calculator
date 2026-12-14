@@ -17,6 +17,9 @@ let s=get(KEY),hist=[],last,res,snap=null,px=0,rate=0,seen=0,plans=get(PK,[]);
 if(!ok(s)){const o=get('liqcalc1');s=demo();if(o&&Array.isArray(o.rows)&&o.rows.length){const c={...base};['w','l','floor','f','m','t'].forEach(k=>{if(Number.isFinite(o[k]))c[k]=o[k]});c.rows=o.rows;fromQty(c,o.rows);if(ok(c))s=c}}
 if(!Array.isArray(plans))plans=[];plans=plans.filter(p=>p&&ok(p.s));
 if(!Number.isFinite(s.k))s.k=1.5;last=JSON.stringify(s);
+// 공유 링크로 들어오면 그 플랜을 보여주되, 고치기 전에는 저장된 플랜을 덮어쓰지 않는다
+const mine=last,saved=!!get(KEY),gift=sharedPlan(s,ok);
+if(gift){hist.push(last);s=gift;last=JSON.stringify(s)}
 
 const unit=p=>10**Math.max(0,Math.min(6,Math.floor(Math.log10(p))-1));
 const qty=(s,[p,c])=>{if(!(p>0))return 0;const u=unit(p);return Math.round(s.w*s.r/100*s.l*c/100/p*u)/u};
@@ -172,7 +175,7 @@ $('best').onclick=()=>{
 $('keep').onclick=()=>{const b=$('keep');plans.unshift({n:$('pn').value.trim()||tr(`비율 ${n(s.r,1)}% 플랜`,`${n(s.r,1)}% ratio plan`),s:JSON.parse(JSON.stringify(s))});plans=plans.slice(0,20);b.textContent=put(PK,plans)?tr('저장했습니다','Saved'):tr('저장이 막혀 있습니다','Saving is blocked');$('pn').value='';list();setTimeout(()=>b.textContent=tr('저장','Save'),1800)};
 $('copy').onclick=async()=>{
   const b=$('copy'),t=res.list.map((o,k)=>tr(`${k+1}차 ${pr(o.p)} × ${raw(o.q)}개: `,`Buy ${k+1}: ${raw(o.q)} at ${pr(o.p)}, `)+(o.skip?tr('도달 못 함','not reached'):tr(`평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}, 실제 ${n(o.lev,1)}배, 청산가 ${liqT(o)}`,`average ${pr(o.avg)}, break-even ${pr(o.even)}, effective ${n(o.lev,1)}x, liquidation ${liqT(o)}`))).join('\n');
-  try{await navigator.clipboard.writeText(tr(`보유 ${n(s.w,2)} USDT, 증거금 비율 ${n(s.r,1)}%, 설정 ${n(s.l,1)}배, 크로스`,`${n(s.w,2)} USDT, ${n(s.r,1)}% margin ratio, ${n(s.l,1)}x leverage, cross margin`)+'\n'+t);b.textContent=tr('복사했습니다','Copied')}catch(e){b.textContent=tr('복사가 막혀 있습니다','Copying is blocked')}
+  try{await navigator.clipboard.writeText(tr(`보유 ${n(s.w,2)} USDT, 증거금 비율 ${n(s.r,1)}%, 설정 ${n(s.l,1)}배, 크로스`,`${n(s.w,2)} USDT, ${n(s.r,1)}% margin ratio, ${n(s.l,1)}x leverage, cross margin`)+'\n'+t+'\n'+tr('btccalculator.co.kr에서 계산','Calculated at btccalculator.co.kr'));b.textContent=tr('복사했습니다','Copied')}catch(e){b.textContent=tr('복사가 막혀 있습니다','Copying is blocked')}
   setTimeout(()=>b.textContent=tr('플랜 복사','Copy plan'),1800);
 };
 function tick(p,r){p=+p;if(!(p>0))return;px=p;rate=+r||0;seen=Date.now();$('lr').hidden=true;ticker();draw();alarm(px)}
@@ -205,6 +208,8 @@ const alarm=makeAlerts({key:'liqcalc-alert',ready:()=>{const a=res&&res.list[0];
   if(e.liq)a.push({g:'q',dir:-1,p:e.liq/.95,name:tr('청산 주의','Liquidation warning'),body:tr(`플랜대로 매수했다면 청산가 ${pr(e.liq)}까지 약 5% 남았습니다.`,`If you bought as planned, liquidation at ${pr(e.liq)} is about 5% away.`)});
   return a;
 }});
-done();list();connect();setInterval(ticker,2000);
+if(gift){fill();$('undo').disabled=false}else done();
+setupShare({state:()=>s,received:!!gift,saved,restore:()=>{s=JSON.parse(mine);done()}});
+list();connect();setInterval(ticker,2000);
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 }
