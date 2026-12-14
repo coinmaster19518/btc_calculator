@@ -17,14 +17,14 @@
 <body>
 <header class="band deep">
 <div class="lang"><span>Language</span><a href="liquidation.html" lang="en" hreflang="en" data-lang="en">English</a><a href="liquidation-ko.html" lang="ko" hreflang="ko" data-lang="ko" aria-current="true">한국어</a></div>
-<nav><a href="index-ko.html">분할 매수 계산기</a><div><a href="index-ko.html">선물</a><a href="spot-ko.html">현물</a><a href="liquidation-ko.html">청산가</a><a href="leverage-ko.html">실제 배율</a><a href="funding-ko.html">펀딩비</a></div></nav>
+<nav><a href="index-ko.html">분할 매수 계산기</a><div><a href="index-ko.html">선물</a><a href="spot-ko.html">현물</a><a href="stock-ko.html">주식</a><a href="liquidation-ko.html">청산가</a><a href="leverage-ko.html">실제 배율</a><a href="funding-ko.html">펀딩비</a></div></nav>
 <h1>청산가는 어떻게 정해지나</h1>
-<p>청산가를 정하는 것은 거래소 화면의 배율 숫자가 아니라, 가진 돈에 비해 얼마나 많이 샀는지입니다.</p>
+<p>청산가를 정하는 것은 거래소 화면의 배율 숫자가 아니라, 보유 자금에 비해 얼마나 많이 매수했는지입니다.</p>
 </header>
 <main class="band">
 <h2>청산은 거래소가 포지션을 강제로 닫는 것입니다</h2>
-<p>선물은 가진 돈보다 큰 금액을 살 수 있습니다. 대신 손실이 커져서 남은 돈이 최소 기준 아래로 내려가면, 거래소가 포지션을 강제로 정리합니다. 이 최소 기준이 <b>유지증거금</b>이고, 그때의 가격이 <b>청산가</b>입니다.</p>
-<h2>많이 살수록 조금만 떨어져도 청산됩니다</h2>
+<p>선물은 보유 자금보다 큰 금액을 매수할 수 있습니다. 대신 손실이 커져서 남은 돈이 최소 기준 아래로 내려가면, 거래소가 포지션을 강제로 정리합니다. 이 최소 기준이 <b>유지증거금</b>이고, 그때의 가격이 <b>청산가</b>입니다.</p>
+<h2>많이 매수할수록 조금만 하락해도 청산됩니다</h2>
 <figure>
 <div class="bar"><span>2배</span><i style="width:100%"></i><b>49.8%</b></div>
 <div class="bar"><span>5배</span><i style="width:39.6%"></i><b>19.7%</b></div>
@@ -36,10 +36,10 @@
 <p>비트코인은 하루에 몇 %씩 움직이는 일이 드물지 않습니다. 실제 배율이 20배를 넘으면 방향을 맞혀도 중간의 흔들림에 청산될 수 있습니다.</p>
 <h2>직접 계산해 보기</h2>
 <p>크로스 마진 롱 포지션 하나만 있을 때의 공식은 이렇습니다.</p>
-<div class="box"><p><b>청산가 = (산 총금액 − 지갑 잔고) ÷ (수량 × (1 − 유지증거금률))</b></p></div>
-<p>지갑에 1,000 USDT가 있고 비트코인을 50,000에 0.1개 샀다면 산 총금액은 5,000 USDT입니다.</p>
+<div class="box"><p><b>청산가 = (총매수 금액 − 지갑 잔고) ÷ (수량 × (1 − 유지증거금률))</b></p></div>
+<p>지갑에 1,000 USDT가 있고 비트코인을 50,000에 0.1개 매수했다면 총매수 금액은 5,000 USDT입니다.</p>
 <p>(5,000 − 1,000) ÷ (0.1 × 0.996) = <b>약 40,161</b></p>
-<p>즉 50,000에서 약 19.7% 떨어지면 청산입니다. 계산 결과가 0 이하라면 가격이 0이 되기 전에는 청산되지 않는다는 뜻입니다.</p>
+<p>즉 50,000에서 약 19.7% 하락하면 청산입니다. 계산 결과가 0 이하라면 가격이 0이 되기 전에는 청산되지 않는다는 뜻입니다.</p>
 <h2>크로스와 격리는 버티는 돈이 다릅니다</h2>
 <table class="txt"><thead><tr><th></th><th>크로스(교차)</th><th>격리</th></tr></thead><tbody>
 <tr><td>버티는 돈</td><td>선물 지갑 전체</td><td>그 포지션에 넣은 증거금</td></tr>
@@ -59,7 +59,7 @@
 </main>
 <footer class="band deep">
 <p>이 사이트의 글과 계산은 정보 제공용이며 투자 권유가 아닙니다.</p>
-<nav><div><a href="index-ko.html">선물 계산기</a><a href="spot-ko.html">현물 계산기</a><a href="about-ko.html">소개와 문의</a><a href="privacy-ko.html">개인정보처리방침</a></div></nav>
+<nav><div><a href="index-ko.html">선물 계산기</a><a href="spot-ko.html">현물 계산기</a><a href="stock-ko.html">주식 계산기</a><a href="about-ko.html">소개와 문의</a><a href="privacy-ko.html">개인정보처리방침</a></div></nav>
 </footer>
 </body>
 </html>

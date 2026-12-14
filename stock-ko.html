@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주식 분할 매수 계산기: 평단과 손익분기점</title>
+<meta name="description" content="주식 이름과 현재 가격을 넣으면 분할 매수 플랜을 짜고 차수별 평단, 손익분기점, 목표가 수익을 계산하는 무료 도구입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="calc.css?v=8b5ba0f6">
+<link rel="canonical" href="https://btccalculator.co.kr/stock-ko.html">
+<link rel="alternate" hreflang="en" href="https://btccalculator.co.kr/stock.html">
+<link rel="alternate" hreflang="ko" href="https://btccalculator.co.kr/stock-ko.html">
+<link rel="alternate" hreflang="x-default" href="https://btccalculator.co.kr/stock.html">
+<script src="lang.js?v=29a28981"></script>
+<script src="consent.js?v=c8783d98" defer></script>
+</head>
+<body>
+<header class="band deep">
+<div class="lang"><span>Language</span><a href="stock.html" lang="en" hreflang="en" data-lang="en">English</a><a href="stock-ko.html" lang="ko" hreflang="ko" data-lang="ko" aria-current="true">한국어</a></div>
+<nav><h1>주식 분할 매수 계산기</h1><div><a href="#plan">매수 플랜</a><a href="#outcome">손익</a><a href="#guide">용어</a></div></nav>
+<div class="mode"><a href="index-ko.html">선물 계산기</a><a href="spot-ko.html">현물 계산기</a><a href="stock-ko.html" aria-current="page">주식 계산기</a></div>
+<form id="stk">
+<label for="sn">주식 이름<input id="sn" maxlength="30" autocomplete="off" placeholder="예: 삼성전자"></label>
+<label for="px">현재 가격<input id="px" inputmode="decimal" autocomplete="off"></label>
+<label for="su">통화<select id="su"><option value="KRW">원</option><option value="USD">달러</option></select></label>
+<button>플랜 짜기</button>
+<p id="lt" role="status"></p>
+</form>
+<div class="hero">
+<div>
+<div class="two three">
+<label for="b">보유 자금<span id="cu"></span><input id="b" inputmode="decimal"></label>
+<label for="fee">수수료 (%)<input id="fee" inputmode="decimal"></label>
+<label for="tax">매도 세금 (%)<input id="tax" inputmode="decimal"></label>
+</div>
+<div class="ratio"><label for="r">이번에 매수할 비율</label><span><input id="r" inputmode="decimal">%</span></div>
+<input type="range" id="rs" min="0" max="100" step="0.5" aria-label="이번에 매수할 비율 조절">
+<div class="split"><span>매수에 사용<b id="used"></b></span><span>현금으로 남김<b id="kept"></b></span></div>
+</div>
+<div>
+<p id="say" role="status"></p>
+<p id="sub"></p>
+<p id="eqn" class="soft"></p>
+</div>
+</div>
+</header>
+<main>
+<div class="band main" id="plan">
+<section>
+<h2>평단까지 필요한 상승폭</h2>
+<p class="soft">막대 위는 그때까지의 평단, 아래는 매수가입니다. %는 그 가격에서 평단까지 필요한 상승폭입니다.</p>
+<svg id="chart" role="img" aria-label="차수별 평단과 매수가"></svg>
+<dl class="figs" id="figs"></dl>
+</section>
+<section>
+<h2>매수 플랜</h2>
+<p id="cl" style="font-weight:600;margin:14px 0 6px">분할 매수 횟수</p>
+<div id="cnt" role="group" aria-labelledby="cl"></div>
+<div class="set">
+<label for="g1">첫 매수가<input id="g1" inputmode="decimal"></label>
+<label for="g2">마지막 매수가<input id="g2" inputmode="decimal"></label>
+</div>
+<div class="lean"><label for="gk">쏠림 정도</label><output id="kt" for="gk"></output></div>
+<input type="range" id="gk" min="-2" max="2" step="0.1">
+<div id="kp"><button data-k="-1">위에서 많이</button><button data-k="0">같은 수량</button><button data-k="1.5">아래로 많이</button></div>
+<p class="soft">횟수, 가격, 쏠림 정도를 바꾸면 아래 주문이 새로 나뉩니다. 금액을 직접 고치면 매수할 비율이 거기에 맞춰 바뀝니다.</p>
+<div class="row head"><span>차수</span><span>매수가</span><span>비중 %</span><span>금액</span><span></span></div>
+<div id="rows"></div>
+<div class="acts"><button id="add">주문 추가</button><button id="undo">되돌리기</button><button id="reset">예시로 초기화</button><button id="copy" class="go">플랜 복사</button></div>
+<details id="own">
+<summary>이미 보유한 주식이 있다면</summary>
+<div class="set">
+<label for="hq">보유 수량<input id="hq" inputmode="decimal"></label>
+<label for="ha">지금 평단<input id="ha" inputmode="decimal"></label>
+</div>
+<p class="soft">넣으면 물타기한 뒤의 평단과 손익을 함께 계산합니다. <a href="averaging-down-ko.html" style="color:var(--teal)">물타기 평단 계산법 보기</a></p>
+</details>
+<p class="soft" style="margin-top:14px">처음 보이는 숫자는 예시입니다. 수수료는 증권사마다 다르니 맞게 고치세요. 입력한 값은 이 브라우저에만 저장됩니다.</p>
+</section>
+</div>
+<section class="band tint" id="outcome">
+<h2>하락할 때와 상승할 때의 잔고</h2>
+<div class="set" style="max-width:640px">
+<label for="d">하락 가격<input id="d" inputmode="decimal"></label>
+<label for="t">목표 가격<input id="t" inputmode="decimal"></label>
+<label for="g">원하는 수익률 (%)<input id="g" inputmode="decimal"></label>
+</div>
+<p id="need" style="font-size:18px;font-weight:600"></p>
+<div id="bars"></div>
+<p id="etc" class="soft" style="margin-top:22px"></p>
+</section>
+<section class="band" id="guide">
+<h2>용어와 계산 방식</h2>
+<div class="notes">
+<div><h3>평단</h3><p>매수 금액을 주식 수로 나눈 값입니다. 매수 수수료가 들어 있어서 증권사 화면의 평단보다 조금 높을 수 있습니다.</p></div>
+<div><h3>손익분기점</h3><p>매도 수수료와 세금까지 빼고도 매수 금액을 회수하는 가격입니다. 평단보다 조금 높습니다.</p></div>
+<div><h3>쏠림 정도</h3><p>차수별 수량을 차수 번호의 거듭제곱 비율로 나눕니다. 0은 매번 같은 수량이고, 최적값이 아니라 나누는 규칙입니다.</p></div>
+<div><h3>매도 세금</h3><p>국내 상장주식은 매도 금액에 증권거래세가 붙습니다. 2026년 코스피와 코스닥은 농어촌특별세를 포함해 0.20%입니다. 달러를 고르면 0으로 바뀌며, 미국 주식의 양도소득세는 계산하지 않습니다.</p></div>
+<div><h3>1주 단위와 호가</h3><p>차수마다 금액 안에서 매수할 수 있는 만큼만 1주 단위로 매수합니다. 자동으로 나눈 원화 매수가는 국내 주식 호가 단위에 맞춥니다.</p></div>
+<div><h3>빠져 있는 것</h3><p>실시간 시세, 가격 알림, 배당, 환율, 양도소득세, 소수점 매수는 들어 있지 않습니다. 가격 알림은 증권사 앱을 쓰세요.</p></div>
+</div>
+</section>
+</main>
+<footer class="band deep" style="padding-block:28px">
+<p>입력한 가정에 따른 계산일 뿐 투자 권유가 아닙니다. 주식도 가격이 하락하면 원금을 잃을 수 있습니다.</p>
+<p class="links"><a href="index-ko.html">선물 계산기</a> <a href="spot-ko.html">현물 계산기</a> <a href="averaging-down-ko.html">물타기 평단 계산법</a> <a href="about-ko.html">소개와 문의</a> <a href="privacy-ko.html">개인정보처리방침</a></p>
+</footer>
+<script src="spot.js?v=e27c477e"></script>
+</body>
+</html>

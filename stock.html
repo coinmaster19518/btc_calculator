@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stock Average Price Calculator for DCA and Averaging Down</title>
+<meta name="description" content="Free stock DCA calculator. Enter a stock name and price, plan up to 10 buys and see your average price, break-even and balance at a target price, including shares you already own.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="calc.css?v=8b5ba0f6">
+<link rel="canonical" href="https://btccalculator.co.kr/stock.html">
+<link rel="alternate" hreflang="en" href="https://btccalculator.co.kr/stock.html">
+<link rel="alternate" hreflang="ko" href="https://btccalculator.co.kr/stock-ko.html">
+<link rel="alternate" hreflang="x-default" href="https://btccalculator.co.kr/stock.html">
+<script src="lang.js?v=29a28981"></script>
+<script src="consent.js?v=c8783d98" defer></script>
+</head>
+<body>
+<header class="band deep">
+<div class="lang"><span>Language</span><a href="stock.html" lang="en" hreflang="en" data-lang="en" aria-current="true">English</a><a href="stock-ko.html" lang="ko" hreflang="ko" data-lang="ko">한국어</a></div>
+<nav><h1>Stock DCA calculator</h1><div><a href="#plan">Buy plan</a><a href="#outcome">Outcomes</a><a href="#guide">Terms</a></div></nav>
+<div class="mode"><a href="index.html">Futures</a><a href="spot.html">Spot</a><a href="stock.html" aria-current="page">Stocks</a></div>
+<form id="stk">
+<label for="sn">Stock name<input id="sn" maxlength="30" autocomplete="off" placeholder="Apple"></label>
+<label for="px">Current price<input id="px" inputmode="decimal" autocomplete="off"></label>
+<label for="su">Currency<select id="su"><option value="USD">USD</option><option value="KRW">KRW</option></select></label>
+<button>Make plan</button>
+<p id="lt" role="status"></p>
+</form>
+<div class="hero">
+<div>
+<div class="two three">
+<label for="b">Your cash<span id="cu"></span><input id="b" inputmode="decimal"></label>
+<label for="fee">Fee (%)<input id="fee" inputmode="decimal"></label>
+<label for="tax">Sell tax (%)<input id="tax" inputmode="decimal"></label>
+</div>
+<div class="ratio"><label for="r">Share to spend</label><span><input id="r" inputmode="decimal">%</span></div>
+<input type="range" id="rs" min="0" max="100" step="0.5" aria-label="Adjust share to spend">
+<div class="split"><span>Spent on shares<b id="used"></b></span><span>Kept as cash<b id="kept"></b></span></div>
+</div>
+<div>
+<p id="say" role="status"></p>
+<p id="sub"></p>
+<p id="eqn" class="soft"></p>
+</div>
+</div>
+</header>
+<main>
+<div class="band main" id="plan">
+<section>
+<h2>How far price must rise to reach your average</h2>
+<p class="soft">The top of each bar is your average so far. The bottom is the buy price. The % is the rise needed from that price to your average.</p>
+<svg id="chart" role="img" aria-label="Average price and buy price for each buy"></svg>
+<dl class="figs" id="figs"></dl>
+</section>
+<section>
+<h2>Buy plan</h2>
+<p id="cl" style="font-weight:600;margin:14px 0 6px">How many buys?</p>
+<div id="cnt" role="group" aria-labelledby="cl"></div>
+<div class="set">
+<label for="g1">First buy price<input id="g1" inputmode="decimal"></label>
+<label for="g2">Last buy price<input id="g2" inputmode="decimal"></label>
+</div>
+<div class="lean"><label for="gk">Weighting</label><output id="kt" for="gk"></output></div>
+<input type="range" id="gk" min="-2" max="2" step="0.1">
+<div id="kp"><button data-k="-1">More up high</button><button data-k="0">Equal size</button><button data-k="1.5">More down low</button></div>
+<p class="soft">Changing the number of buys, the prices or the weighting rebuilds the orders below. If you edit an amount, the share to spend adjusts to match.</p>
+<div class="row head"><span>No.</span><span>Price</span><span>Share %</span><span>Amount</span><span></span></div>
+<div id="rows"></div>
+<div class="acts"><button id="add">Add order</button><button id="undo">Undo</button><button id="reset">Reset to example</button><button id="copy" class="go">Copy plan</button></div>
+<details id="own">
+<summary>Already own some shares?</summary>
+<div class="set">
+<label for="hq">Quantity you own<input id="hq" inputmode="decimal"></label>
+<label for="ha">Current average price<input id="ha" inputmode="decimal"></label>
+</div>
+<p class="soft">Fill these in to see your average and profit or loss after averaging down. <a href="averaging-down.html" style="color:var(--teal)">How averaging down is calculated</a></p>
+</details>
+<p class="soft" style="margin-top:14px">The numbers you see first are an example. Fees differ by broker, so set yours. What you enter is saved only in this browser.</p>
+</section>
+</div>
+<section class="band tint" id="outcome">
+<h2>Your balance if price falls or rises</h2>
+<div class="set" style="max-width:640px">
+<label for="d">Price if it falls<input id="d" inputmode="decimal"></label>
+<label for="t">Target price<input id="t" inputmode="decimal"></label>
+<label for="g">Profit you want (%)<input id="g" inputmode="decimal"></label>
+</div>
+<p id="need" style="font-size:18px;font-weight:600"></p>
+<div id="bars"></div>
+<p id="etc" class="soft" style="margin-top:22px"></p>
+</section>
+<section class="band" id="guide">
+<h2>Terms and formulas</h2>
+<div class="notes">
+<div><h3>Average price</h3><p>What you spent divided by the number of shares. The buying fee is included, so it can be slightly above the average your broker shows.</p></div>
+<div><h3>Break-even</h3><p>The price that returns what you spent even after the selling fee and tax. It is slightly above your average price.</p></div>
+<div><h3>Weighting</h3><p>Quantity is split by the buy number raised to a power. At 0 every buy is the same quantity. It is a rule for dividing orders, not an optimal answer.</p></div>
+<div><h3>Sell tax</h3><p>A tax charged on the amount you sell, whether or not you made a profit. For listed Korean stocks it is 0.20% in 2026. Choosing USD sets it to 0. Capital gains tax is not calculated.</p></div>
+<div><h3>Whole shares</h3><p>Each buy uses only as many whole shares as its amount allows. KRW prices that are filled in for you follow Korean tick sizes.</p></div>
+<div><h3>What is left out</h3><p>Live prices, price alerts, dividends, exchange rates, capital gains tax and fractional shares are not included. Use your broker's app for price alerts.</p></div>
+</div>
+</section>
+</main>
+<footer class="band deep" style="padding-block:28px">
+<p>These are calculations based on your inputs, not investment advice. You can lose money on stocks when price falls.</p>
+<p class="links"><a href="index.html">Futures calculator</a> <a href="spot.html">Spot calculator</a> <a href="averaging-down.html">Averaging down guide</a> <a href="about.html">About and contact</a> <a href="privacy.html">Privacy policy</a></p>
+</footer>
+<script src="spot.js?v=e27c477e"></script>
+</body>
+</html>

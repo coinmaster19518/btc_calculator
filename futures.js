@@ -54,22 +54,22 @@ function done(){fill();commit()}
 function show(){
   res=calc(s);const{list,live,dead,end,a,holds,left,cut}=res;
   $('add').disabled=s.rows.length>=10;
-  s.rows.forEach((r,i)=>{$('k'+i).textContent='–';$('o'+i).textContent=!s.w||!s.l||!s.r?tr('테더, 배율, 증거금 비율을 넣어주세요','Enter your USDT, leverage and margin ratio'):!r[0]?tr('매수가를 넣어주세요','Enter a buy price'):tr('금액이 작아서 살 수 있는 수량이 없습니다','The amount is too small to buy any quantity')});
+  s.rows.forEach((r,i)=>{$('k'+i).textContent='–';$('o'+i).textContent=!s.w||!s.l||!s.r?tr('테더, 배율, 증거금 비율을 넣어주세요','Enter your USDT, leverage and margin ratio'):!r[0]?tr('매수가를 넣어주세요','Enter a buy price'):tr('금액이 작아서 매수할 수 있는 수량이 없습니다','The amount is too small to buy any quantity')});
   list.forEach((o,k)=>{$('k'+o.i).textContent=nth(k+1);$('o'+o.i).innerHTML=o.skip?tr('앞에서 청산되어 도달하지 못함','Never reached: liquidated before this'):tr(`<b>손익분기점 ${pr(o.even)}</b> (매수가에서 +${n((o.even/o.p-1)*100,1)}%)<br>${n(o.p*o.q,0)} USDT, 평단 ${pr(o.avg)}, 실제 ${n(o.lev,1)}배, 청산가 ${liqT(o)}`,`<b>Break-even ${pr(o.even)}</b> (+${n((o.even/o.p-1)*100,1)}% from this buy)<br>${n(o.p*o.q,0)} USDT, average ${pr(o.avg)}, effective ${n(o.lev,1)}x, liquidation ${liqT(o)}`)});
   const used=s.w*s.r/100;$('used').textContent=n(used,0);$('kept').textContent=n(Math.max(0,s.w-used),0);
   $('eqn').textContent=tr(`증거금 비율 ${n(s.r,1)}% × 설정 ${n(s.l,1)}배 = 실제 배율 약 ${n(s.r*s.l/100,1)}배`,`${n(s.r,1)}% margin ratio × ${n(s.l,1)}x exchange leverage = about ${n(s.r*s.l/100,1)}x effective leverage`);
   $('warn').textContent='';
-  if(!end){$('say').textContent=tr('아직 살 수량이 없습니다','Nothing to buy yet');$('sub').textContent=tr('보유 테더와 증거금 비율, 매수가를 확인해 주세요.','Check your USDT, margin ratio and buy prices.');['figs','cmp','bars','etc','fund'].forEach(k=>$(k).textContent='');draw();return}
-  $('say').textContent=cut?tr(`${dead+1}차까지 사고 ${pr(end.liq)}에서 청산됩니다`,`Liquidated at ${pr(end.liq)} after buy ${dead+1}`):end.liq?tr(`다 사면 청산가는 ${pr(end.liq)}입니다`,`After all buys, liquidation is at ${pr(end.liq)}`):tr('다 사도 청산가가 없습니다','No liquidation price, even after all buys');
-  $('sub').textContent=!a?tr(`${pr(s.floor)}까지 내려오는 동안 체결되는 주문이 없습니다.`,`No orders fill on the way down to ${pr(s.floor)}.`):holds?tr(`${pr(s.floor)}까지 떨어져도 버팁니다.`,`This plan survives a drop to ${pr(s.floor)}.`)+(a.liq?tr(` 거기서 ${n((1-a.liq/s.floor)*100,1)}% 더 떨어지면 청산입니다.`,` A further ${n((1-a.liq/s.floor)*100,1)}% drop from there means liquidation.`):''):tr(`${pr(s.floor)}까지 버티지 못합니다. 증거금 비율을 낮춰야 합니다.`,`This plan does not survive a drop to ${pr(s.floor)}. Lower the margin ratio.`);
+  if(!end){$('say').textContent=tr('아직 매수할 수량이 없습니다','Nothing to buy yet');$('sub').textContent=tr('보유 테더와 증거금 비율, 매수가를 확인해 주세요.','Check your USDT, margin ratio and buy prices.');['figs','cmp','bars','etc','fund'].forEach(k=>$(k).textContent='');draw();return}
+  $('say').textContent=cut?tr(`${dead+1}차까지 매수하고 ${pr(end.liq)}에서 청산됩니다`,`Liquidated at ${pr(end.liq)} after buy ${dead+1}`):end.liq?tr(`전량 매수하면 청산가는 ${pr(end.liq)}입니다`,`After all buys, liquidation is at ${pr(end.liq)}`):tr('전량 매수해도 청산가가 없습니다','No liquidation price, even after all buys');
+  $('sub').textContent=!a?tr(`${pr(s.floor)}까지 하락하는 동안 체결되는 주문이 없습니다.`,`No orders fill on the way down to ${pr(s.floor)}.`):holds?tr(`${pr(s.floor)}까지 하락해도 버팁니다.`,`This plan survives a drop to ${pr(s.floor)}.`)+(a.liq?tr(` 거기서 ${n((1-a.liq/s.floor)*100,1)}% 더 하락하면 청산입니다.`,` A further ${n((1-a.liq/s.floor)*100,1)}% drop from there means liquidation.`):''):tr(`${pr(s.floor)}까지 버티지 못합니다. 증거금 비율을 낮춰야 합니다.`,`This plan does not survive a drop to ${pr(s.floor)}. Lower the margin ratio.`);
   const day=end.C*s.f/100*3,gone=a&&holds&&s.f?(s.floor*a.Q*(1-s.m/100)-(a.C*(1+s.fee/100)-s.w))/(a.C*s.f/100*3):0;
-  const fig=[[tr('평단','Average price'),pr(end.avg)],[tr('손익분기점','Break-even'),pr(end.even)],[tr('산 총금액','Position size'),n(end.C,0)],[tr('실제 배율','Effective leverage'),xT(end.lev)],[balT(s.floor),holds?n(left,0):tr('청산','Liquidated'),!holds],[tr('하루 펀딩비','Funding per day'),n(day,1)]];
+  const fig=[[tr('평단','Average price'),pr(end.avg)],[tr('손익분기점','Break-even'),pr(end.even)],[tr('총매수 금액','Position size'),n(end.C,0)],[tr('실제 배율','Effective leverage'),xT(end.lev)],[balT(s.floor),holds?n(left,0):tr('청산','Liquidated'),!holds],[tr('하루 펀딩비','Funding per day'),n(day,1)]];
   if(gone)fig.push([tr(`펀딩비로 청산가가 ${pr(s.floor)}까지 오는 시간`,`Time for funding to lift liquidation to ${pr(s.floor)}`),gone>1095?tr('3년 넘게','Over 3 years'):gone>60?tr(`약 ${n(gone/30.4,0)}개월`,`~${n(gone/30.4,0)} months`):tr(`약 ${n(gone,0)}일`,`~${n(gone,0)} days`)]);
   $('figs').innerHTML=fig.map(([k,v,b])=>`<div><dt>${k}</dt><dd${b?' class="bad"':''}>${v}</dd></div>`).join('');
   const w=[],sh=live.find(o=>o.short);
   if(sh){const need=sh.eq>0?Math.ceil(sh.Q*sh.p/sh.eq):Infinity;w.push(tr(`${live.indexOf(sh)+1}차 주문은 그동안의 손실 때문에 증거금이 모자라 거절될 수 있습니다. 증거금 비율을 낮추세요.`,`Buy ${live.indexOf(sh)+1} may be rejected because losses by then leave too little margin. Lower the margin ratio.`)+(need<=50?tr(` 같은 수량을 유지하려면 설정 배율이 ${need}배 이상이어야 합니다.`,` To keep the same quantity, set exchange leverage to at least ${need}x.`):''))}
   else if(s.r>100)w.push(tr('증거금이 보유 테더보다 많아서 주문을 한꺼번에 걸 수 없습니다.','The margin needed is more than your USDT, so you cannot place all orders at once.'));
-  if(cut)w.push(tr(`${dead+1}차를 산 뒤의 청산가가 다음 매수가보다 높아서, 나머지 주문은 체결되기 전에 청산됩니다.`,`After buy ${dead+1}, the liquidation price is above the next buy price, so you are liquidated before the remaining orders fill.`));
+  if(cut)w.push(tr(`${dead+1}차 매수 후의 청산가가 다음 매수가보다 높아서, 나머지 주문은 체결되기 전에 청산됩니다.`,`After buy ${dead+1}, the liquidation price is above the next buy price, so you are liquidated before the remaining orders fill.`));
   const fix=w.length?safe():0;
   $('warn').innerHTML=w.map(x=>`<li>${x}</li>`).join('')+(fix?`<li class="fix"><button data-r="${fix}">${tr(`증거금 비율을 ${n(fix,1)}%로 낮추기`,`Lower margin ratio to ${n(fix,1)}%`)}</button></li>`:'');
   compare();outcome(day);draw();ticker();
@@ -82,7 +82,7 @@ function safe(){
 }
 function compare(){
   $('hf').textContent=balT(s.floor);$('ht').textContent=balT(s.t);
-  const R=[...new Set([10,25,50,75,100,+s.r.toFixed(1)])].filter(r=>r>0).sort((a,b)=>a-b),H=[tr('증거금 비율','Margin ratio'),tr('산 총금액','Position size'),tr('실제 배율','Effective leverage'),tr('청산가','Liquidation price'),balT(s.floor),balT(s.t),''];
+  const R=[...new Set([10,25,50,75,100,+s.r.toFixed(1)])].filter(r=>r>0).sort((a,b)=>a-b),H=[tr('증거금 비율','Margin ratio'),tr('총매수 금액','Position size'),tr('실제 배율','Effective leverage'),tr('청산가','Liquidation price'),balT(s.floor),balT(s.t),''];
   $('cmp').innerHTML=R.map(r=>{
     const now=r===+s.r.toFixed(1),c=now?res:calc({...s,r}),e=c.end;if(!e)return'';
     const T=[`${n(r,1)}%`,n(e.C,0),xT(e.lev),liqT(e)+(c.cut?tr(` (${c.dead+1}차 뒤)`,` (after buy ${c.dead+1})`):''),c.holds?n(c.left,0):`<span class="bad">${tr('청산','Liquidated')}</span>`,c.cut?`<span class="bad">${tr('도달 못 함','Not reached')}</span>`:n(e.at(s.t,1),0),now?tr('현재','Current'):`<button data-r="${r}" aria-label="${tr(r+'% 적용','Apply '+r+'%')}">${tr('적용','Apply')}</button>`];
@@ -93,8 +93,8 @@ function outcome(day){
   const mx=Math.max(...v.flatMap(x=>[x[2],x[3]]),1),bar=(k,x,c)=>`<div class="bar ${c}"><span>${k}</span><i style="width:${x/mx*100}%"></i><b>${x>0?n(x,0):tr('청산','Liquidated')}</b></div>`;
   $('bars').innerHTML=v.map(([k,p,x,y])=>`<h3>${k}</h3>${bar(atT(p),x,'stop')}${bar(atT(s.t),y,'')}`).join('');
   const o=s.stop>0?res.upto(s.stop):null;
-  $('etc').textContent=(s.stop>0?`${tr(`${pr(s.stop)}에서 손절하면`,`With a stop at ${pr(s.stop)},`)} ${!o?tr('체결된 주문이 없어 잔고가 그대로입니다.','no orders have filled, so your balance is unchanged.'):o.liq>=s.stop?tr('그 전에 이미 청산됩니다.','you are already liquidated before it triggers.'):tr(`약 ${n(o.at(s.stop,1),0)} USDT가 남습니다.`,`about ${n(o.at(s.stop,1),0)} USDT is left.`)} `:'')+tr(`첫 매수가에 현물로 전부 샀다면 ${pr(s.t)}에서 약 ${n(s.w/list[0].p*s.t,0)} USDT입니다.`,`Buying spot with everything at the first buy price would be worth about ${n(s.w/list[0].p*s.t,0)} USDT at ${pr(s.t)}.`);
-  $('fund').textContent=tr(`원금을 포함한 USDT 금액이고 펀딩비를 빼기 전입니다. 모두 산 채로 1년 들고 있으면 지금 금액 기준 약 ${n(day*365,0)} USDT가 펀딩비로 나가고, 가격이 오르면 더 커집니다.`,`Amounts are in USDT, include your starting balance, and are before funding. Holding the full position for a year would cost about ${n(day*365,0)} USDT in funding at the current size, and more if the price rises.`);
+  $('etc').textContent=(s.stop>0?`${tr(`${pr(s.stop)}에서 손절하면`,`With a stop at ${pr(s.stop)},`)} ${!o?tr('체결된 주문이 없어 잔고가 그대로입니다.','no orders have filled, so your balance is unchanged.'):o.liq>=s.stop?tr('그 전에 이미 청산됩니다.','you are already liquidated before it triggers.'):tr(`약 ${n(o.at(s.stop,1),0)} USDT가 남습니다.`,`about ${n(o.at(s.stop,1),0)} USDT is left.`)} `:'')+tr(`첫 매수가에 현물로 전량 매수했다면 ${pr(s.t)}에서 약 ${n(s.w/list[0].p*s.t,0)} USDT입니다.`,`Buying spot with everything at the first buy price would be worth about ${n(s.w/list[0].p*s.t,0)} USDT at ${pr(s.t)}.`);
+  $('fund').textContent=tr(`원금을 포함한 USDT 금액이고 펀딩비를 빼기 전입니다. 전량 매수한 상태로 1년 보유하면 지금 금액 기준 약 ${n(day*365,0)} USDT가 펀딩비로 나가고, 가격이 상승하면 더 커집니다.`,`Amounts are in USDT, include your starting balance, and are before funding. Holding the full position for a year would cost about ${n(day*365,0)} USDT in funding at the current size, and more if the price rises.`);
 }
 function draw(){
   const g=$('chart'),W=g.clientWidth,H=380,L=74,T=28,B=30,{list,end}=res;
@@ -124,7 +124,7 @@ function ticker(){
     const L=res.list,up=L.filter(o=>o.p>px).length,nx=L.find(o=>o.p<=px),q=res.end.liq;
     if(up)m+=tr(`현재가보다 높은 주문 ${up}개는 걸자마자 체결됩니다. `,`Orders above the current price, which would fill right away: ${up}. `);
     if(nx)m+=tr(`다음 매수가 ${pr(nx.p)}까지 ${n((1-nx.p/px)*100,1)}% 남았습니다. `,`The next buy at ${pr(nx.p)} is ${n((1-nx.p/px)*100,1)}% below. `);
-    if(q&&q<px)m+=tr(`다 샀을 때의 청산가까지는 ${n((1-q/px)*100,1)}%입니다. `,`Liquidation after all buys is ${n((1-q/px)*100,1)}% below. `);
+    if(q&&q<px)m+=tr(`전량 매수했을 때의 청산가까지는 ${n((1-q/px)*100,1)}%입니다. `,`Liquidation after all buys is ${n((1-q/px)*100,1)}% below. `);
   }else if(!old)m=tr('플랜 가격대가 비트코인 현재가와 많이 달라 비교하지 않습니다. ','Your plan prices are far from the current Bitcoin price, so they are not compared. ');
   if(!old)m+=tr(`현재 펀딩비 ${n(rate*100,4)}%.`,`Current funding rate ${n(rate*100,4)}%.`);
   if($('lt').textContent!==m)$('lt').textContent=m;
@@ -153,7 +153,7 @@ document.addEventListener('click',e=>{
 $('add').onclick=()=>{const r=s.rows,a=r[r.length-1],b=r[r.length-2],c=100/(r.length+1);r.forEach(x=>x[1]*=1-c/100);r.push([b&&b[0]>a[0]&&2*a[0]>b[0]?+(2*a[0]-b[0]).toPrecision(6):+(a[0]*.96).toPrecision(5),c]);done();$('p'+(r.length-1)).focus()};
 $('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();s=JSON.parse(last);done()};
 $('reset').onclick=()=>{s=demo();done()};
-$('cnt').innerHTML=Array.from({length:10},(_,i)=>`<button data-n="${i+1}" aria-label="${tr(i+1+'번에 나눠 사기','Number of buys: '+(i+1))}">${i+1}</button>`).join('');
+$('cnt').innerHTML=Array.from({length:10},(_,i)=>`<button data-n="${i+1}" aria-label="${tr(i+1+'번에 분할 매수','Number of buys: '+(i+1))}">${i+1}</button>`).join('');
 function split(c,live){
   const a=num($('g1').value),b=num($('g2').value)||a;if(!a)return;
   s.k=+$('gk').value;
@@ -199,10 +199,10 @@ $('lr').onclick=()=>{fails=0;$('lr').hidden=true;$('lt').textContent=tr('시세�
 $('lb').onclick=()=>{const p=+px.toFixed(1);$('g1').value=raw(p);if(!(num($('g2').value)<p))$('g2').value=raw(+(p*.84).toPrecision(3));split(s.rows.length)};
 const alarm=makeAlerts({key:'liqcalc-alert',ready:()=>{const a=res&&res.list[0];return px>0&&!!a&&px>a.p*.3&&px<Math.max(a.p*2,s.t*1.2)},groups:[['b',tr('매수가','Buy prices'),true],['e',tr('손익분기점','Break-even'),false],['t',tr('목표가와 손절가','Target and stop'),true],['q',tr('청산가 5% 앞','5% before liquidation'),true]],levels:low=>{
   const L=res.live,e=res.end,got=L.filter(o=>o.p>=low).pop();if(!e)return[];
-  const a=L.map((o,k)=>({g:'b',dir:-1,p:o.p,name:tr(`${k+1}차 매수가`,`Buy ${k+1} price`),body:tr(`${k+1}차까지 사면 평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}, 청산가 ${liqT(o)}입니다.`,`After buy ${k+1}: average ${pr(o.avg)}, break-even ${pr(o.even)}, liquidation ${liqT(o)}.`)}));
-  if(got)a.push({g:'e',dir:1,p:got.even,name:tr(`${L.indexOf(got)+1}차까지의 손익분기점`,`Break-even through buy ${L.indexOf(got)+1}`),body:tr('이 위에서 팔면 수수료를 빼고도 이익입니다. 펀딩비는 따로입니다.','Selling above this is a profit after trading fees. Funding is not included.')});
+  const a=L.map((o,k)=>({g:'b',dir:-1,p:o.p,name:tr(`${k+1}차 매수가`,`Buy ${k+1} price`),body:tr(`${k+1}차까지 매수하면 평단 ${pr(o.avg)}, 손익분기점 ${pr(o.even)}, 청산가 ${liqT(o)}입니다.`,`After buy ${k+1}: average ${pr(o.avg)}, break-even ${pr(o.even)}, liquidation ${liqT(o)}.`)}));
+  if(got)a.push({g:'e',dir:1,p:got.even,name:tr(`${L.indexOf(got)+1}차까지의 손익분기점`,`Break-even through buy ${L.indexOf(got)+1}`),body:tr('이 가격 위에서 매도하면 수수료를 빼고도 이익입니다. 펀딩비는 따로입니다.','Selling above this is a profit after trading fees. Funding is not included.')});
   a.push({g:'t',dir:1,p:s.t,name:tr('목표가','Target price'),body:tr('정해 둔 목표 가격입니다.','This is the target price you set.')},{g:'t',dir:-1,p:s.stop,name:tr('손절가','Stop price'),body:tr('정해 둔 손절 가격입니다.','This is the stop price you set.')});
-  if(e.liq)a.push({g:'q',dir:-1,p:e.liq/.95,name:tr('청산 주의','Liquidation warning'),body:tr(`플랜대로 샀다면 청산가 ${pr(e.liq)}까지 약 5% 남았습니다.`,`If you bought as planned, liquidation at ${pr(e.liq)} is about 5% away.`)});
+  if(e.liq)a.push({g:'q',dir:-1,p:e.liq/.95,name:tr('청산 주의','Liquidation warning'),body:tr(`플랜대로 매수했다면 청산가 ${pr(e.liq)}까지 약 5% 남았습니다.`,`If you bought as planned, liquidation at ${pr(e.liq)} is about 5% away.`)});
   return a;
 }});
 done();list();connect();setInterval(ticker,2000);

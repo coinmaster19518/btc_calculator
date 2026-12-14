@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>분할 매수 청산가 계산기</title>
 <meta name="claude:search" content="코인 선물 분할 매수 플랜을 짜는 도구. 보유 테더 중 증거금 비율을 슬라이더로 조절하면 차수별 수량, 평단, 실제 배율, 크로스 마진 청산가가 함께 바뀐다. 비율별 비교표, 손절과 목표가 결과, 펀딩비, 플랜 저장, 용어 설명이 있다. 외부 연결이 되는 곳에서는 비트코인 실시간 시세도 보여준다. 청산이 없는 현물 분할 매수 계산기 페이지도 있다. 짙은 청록 상단과 흰 바탕. Liquidation price calculator, DCA futures position size planner.">
-<meta name="description" content="비트코인 선물을 나눠 살 때 차수별 평단, 실제 배율, 청산가를 미리 계산하는 무료 도구입니다.">
+<meta name="description" content="비트코인 선물을 분할 매수할 때 차수별 평단, 실제 배율, 청산가를 미리 계산하는 무료 도구입니다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="calc.css?v=1bee0ec2">
+<link rel="stylesheet" href="calc.css?v=8b5ba0f6">
 <link rel="canonical" href="https://btccalculator.co.kr/index-ko.html">
 <link rel="alternate" hreflang="en" href="https://btccalculator.co.kr/">
 <link rel="alternate" hreflang="ko" href="https://btccalculator.co.kr/index-ko.html">
@@ -19,7 +19,7 @@
 <header class="band deep">
 <div class="lang"><span>Language</span><a href="index.html" lang="en" hreflang="en" data-lang="en">English</a><a href="index-ko.html" lang="ko" hreflang="ko" data-lang="ko" aria-current="true">한국어</a></div>
 <nav><h1>분할 매수 청산가 계산기</h1><div><a href="#plan">매수 플랜</a><a href="#compare">비율 비교</a><a href="#outcome">손익</a><a href="#alert">알림</a><a href="#saved">저장</a><a href="#guide">용어</a></div></nav>
-<div class="mode"><a href="index-ko.html" aria-current="page">선물 계산기</a><a href="spot-ko.html">현물 계산기</a></div>
+<div class="mode"><a href="index-ko.html" aria-current="page">선물 계산기</a><a href="spot-ko.html">현물 계산기</a><a href="stock-ko.html">주식 계산기</a></div>
 <div id="live">
 <div><span class="soft">비트코인 현재가 (바이낸스 선물 시장 평균가)</span><b id="lp">–</b></div>
 <p id="lt">시세에 연결하는 중입니다.</p>
@@ -47,14 +47,14 @@
 <main>
 <div class="band main" id="plan">
 <section>
-<h2>살 때마다 버틸 폭이 줄어듭니다</h2>
-<p class="soft">막대 위는 매수가, 아래는 그 차수까지 샀을 때의 청산가입니다.</p>
+<h2>매수할 때마다 버틸 폭이 줄어듭니다</h2>
+<p class="soft">막대 위는 매수가, 아래는 그 차수까지 매수했을 때의 청산가입니다.</p>
 <svg id="chart" role="img" aria-label="차수별 매수가와 청산가"></svg>
 <dl class="figs" id="figs"></dl>
 </section>
 <section>
 <h2>매수 플랜</h2>
-<p id="cl" style="font-weight:600;margin:14px 0 6px">몇 번에 나눠 살까요?</p>
+<p id="cl" style="font-weight:600;margin:14px 0 6px">분할 매수 횟수</p>
 <div id="cnt" role="group" aria-labelledby="cl"></div>
 <div class="set">
 <label for="g1">첫 매수가<input id="g1" inputmode="decimal"></label>
@@ -87,10 +87,10 @@
 <button id="best" class="go">조건에 맞는 최대 비율 찾기</button>
 <span id="bestmsg" role="status"></span>
 </div>
-<table class="stack"><thead><tr><th>증거금 비율</th><th>산 총금액</th><th>실제 배율</th><th>청산가</th><th id="hf"></th><th id="ht"></th><th></th></tr></thead><tbody id="cmp"></tbody></table>
+<table class="stack"><thead><tr><th>증거금 비율</th><th>총매수 금액</th><th>실제 배율</th><th>청산가</th><th id="hf"></th><th id="ht"></th><th></th></tr></thead><tbody id="cmp"></tbody></table>
 </section>
 <section class="band" id="outcome">
-<h2>떨어질 때와 오를 때 남는 돈</h2>
+<h2>하락할 때와 상승할 때의 잔고</h2>
 <div class="set" style="max-width:640px">
 <label for="floor">버티고 싶은 가격<input id="floor" inputmode="decimal"></label>
 <label for="stop">손절 가격 (없으면 0)<input id="stop" inputmode="decimal"></label>
@@ -109,13 +109,13 @@
 <section class="band tint" id="guide">
 <h2>용어와 계산 방식</h2>
 <div class="notes">
-<div><h3>증거금 비율</h3><p>보유 테더 중 주문의 담보로 묶는 비율입니다. 나머지는 가격이 떨어질 때 손실을 받아주는 방어용 돈입니다.</p></div>
-<div><h3>실제 배율</h3><p>산 총금액을 보유 테더로 나눈 값입니다. 증거금 비율에 거래소 설정 배율을 곱한 것과 같습니다.</p></div>
+<div><h3>증거금 비율</h3><p>보유 테더 중 주문의 담보로 묶는 비율입니다. 나머지는 가격이 하락할 때 손실을 받아주는 방어용 자금입니다.</p></div>
+<div><h3>실제 배율</h3><p>총매수 금액을 보유 테더로 나눈 값입니다. 증거금 비율에 거래소 설정 배율을 곱한 것과 같습니다.</p></div>
 <div><h3>크로스 마진</h3><p>선물 지갑 전체로 버티는 방식입니다. 이 계산기는 크로스 마진 롱 포지션 하나만 있고, 보유 테더가 모두 선물 지갑에 있다고 가정합니다.</p></div>
-<div><h3>청산가</h3><p>(산 총금액 + 수수료 − 보유 테더) ÷ (총수량 × (1 − 유지증거금률))로 계산합니다. 여기에 닿으면 지갑의 돈을 거의 모두 잃습니다.</p></div>
-<div><h3>손익분기점</h3><p>그 차수까지 산 뒤 전부 팔았을 때 본전이 되는 가격입니다. 살 때와 팔 때의 수수료를 모두 넣어서 평단보다 조금 높습니다. 펀딩비는 들어 있지 않습니다.</p></div>
+<div><h3>청산가</h3><p>(총매수 금액 + 수수료 − 보유 테더) ÷ (총수량 × (1 − 유지증거금률))로 계산합니다. 여기에 도달하면 지갑의 돈을 거의 모두 잃습니다.</p></div>
+<div><h3>손익분기점</h3><p>그 차수까지 매수한 뒤 전량 매도했을 때 본전이 되는 가격입니다. 매수할 때와 매도할 때의 수수료를 모두 넣어서 평단보다 조금 높습니다. 펀딩비는 들어 있지 않습니다.</p></div>
 <div><h3>쏠림 정도</h3><p>차수별 수량을 차수 번호의 거듭제곱 비율로 나눕니다. 1.5면 1차를 1로 볼 때 2차는 2의 1.5제곱인 2.8배입니다. 0은 모두 같고, 위로 쏠리면 반대로 나눠서 줄입니다. 최적값이 아니라 나누는 규칙입니다.</p></div>
-<div><h3>펀딩비</h3><p>무기한 선물을 들고 있을 때 보통 8시간마다 주고받는 돈입니다. 양수면 롱이 내고, 낸 만큼 청산가가 올라옵니다.</p></div>
+<div><h3>펀딩비</h3><p>무기한 선물을 보유할 때 보통 8시간마다 주고받는 돈입니다. 양수면 롱이 내고, 낸 만큼 청산가가 상승합니다.</p></div>
 <div><h3>맞지 않는 경우</h3><p>격리 마진, 숏, 다른 포지션이 함께 있는 계좌에는 쓸 수 없습니다. 포지션이 커지면 유지증거금률이 오르니 거래소 표를 보고 바꿔 넣으세요.</p></div>
 </div>
 <h2 style="margin-top:44px">처음이라면 읽어보세요</h2>
@@ -132,7 +132,7 @@
 <p>실제 주문 뒤에는 거래소 화면에 나오는 청산가를 기준으로 확인하세요.</p>
 <p class="links"><a href="about-ko.html">소개와 문의</a> <a href="privacy-ko.html">개인정보처리방침</a></p>
 </footer>
-<script src="alert.js?v=9e83f50b"></script>
-<script src="futures.js?v=40cea643"></script>
+<script src="alert.js?v=c190b13f"></script>
+<script src="futures.js?v=1c938218"></script>
 </body>
 </html>

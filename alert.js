@@ -9,7 +9,7 @@ function makeAlerts({key,groups,levels,ready}){
   if(!/^plan-[a-z0-9]{16}$/.test(topic)){topic='plan-'+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');put(TOPIC,topic)}
   const save=()=>{const j=JSON.stringify(st);if(j!==saved){saved=j;put(key,st)}};
 
-  $('alert').innerHTML=`<h2>${tr('가격에 닿으면 알려드립니다','Get an alert when a price is reached')}</h2>
+  $('alert').innerHTML=`<h2>${tr('가격에 도달하면 알려드립니다','Get an alert when a price is reached')}</h2>
 <p>${tr('<b>이 페이지를 켜 둔 동안만 울립니다.</b> 창을 닫거나 컴퓨터가 절전에 들어가면 멈추고, 다시 열면 그 사이에 지나가서 아직 그 너머에 있는 가격을 알려줍니다.','<b>Alerts only work while this page is open.</b> They stop if you close the page or the computer sleeps. When you come back, you are told about prices that were passed in the meantime and are still passed.')}</p>
 <div class="checks">${groups.map(([id,t])=>`<label><input type="checkbox" id="ag-${id}"${st.g[id]?' checked':''}>${t}</label>`).join('')}</div>
 <div class="acts"><button id="aon" class="go"></button><button id="atest">${tr('시험 알림 보내기','Send test alert')}</button></div>
@@ -18,7 +18,7 @@ function makeAlerts({key,groups,levels,ready}){
 <div id="aphone"><ol><li>${tr('휴대폰에 무료 앱 <b>ntfy</b>를 설치합니다. 가입은 필요 없습니다.','Install the free <b>ntfy</b> app on your phone. No account is needed.')}</li><li>${tr('앱에서 +를 누르고 아래 이름을 그대로 넣어 구독합니다.','In the app, tap + and subscribe to this exact name.')}<br><code id="atopic">${topic}</code> <button id="acopy">${tr('이름 복사','Copy name')}</button></li><li>${tr('위의 시험 알림 보내기를 눌러 휴대폰에 오는지 확인합니다.','Press Send test alert above and check that it arrives on your phone.')}</li></ol>
 <p class="soft">${tr('알림 문구(차수와 가격)가 외부 서비스인 ntfy.sh를 거쳐 전달됩니다. 이름을 아는 사람은 알림을 볼 수 있으니 공유하지 마세요. 보유 금액은 보내지 않습니다.','Alert text (buy number and prices) is delivered through ntfy.sh, an outside service. Anyone who knows the name can read the alerts, so do not share it. Your balance is not sent.')}</p></div>
 <ul id="alog" class="soft"></ul>
-<h3>${tr('자동으로 사고팔고 싶다면','If you want orders to run by themselves')}</h3>
+<h3>${tr('자동으로 매수·매도하고 싶다면','If you want orders to run by themselves')}</h3>
 <p>${tr('이 사이트는 주문을 대신 넣지 않습니다. 거래소에 지정가 매수와 익절·손절 주문을 미리 걸어 두면 이 페이지나 휴대폰이 꺼져 있어도 거래소가 체결합니다. 차수가 체결될 때마다 손익분기점이 바뀌니 익절 주문의 가격과 수량도 확인하세요.','This site does not place orders for you. Limit buys, take-profit and stop orders placed on your exchange can fill even when this page or your phone is off. Your break-even changes each time a buy fills, so check the price and size of your take-profit order too.')}</p>`;
 
   function log(t){st.log.unshift(`${new Date().toLocaleString(tr('ko-KR','en-US'),{month:tr('numeric','short'),day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})} ${t}`);st.log.length=Math.min(8,st.log.length);save();$('alog').replaceChildren(...st.log.map(x=>{const l=document.createElement('li');l.textContent=x;return l}))}
@@ -40,7 +40,7 @@ function makeAlerts({key,groups,levels,ready}){
       else if(!ready())m=tr('플랜 가격대가 비트코인 현재가와 많이 달라 알림을 쉬고 있습니다.','Alerts are paused because your plan prices are far from the current Bitcoin price.');
       else{
         const L=active().filter(l=>(px-l.p)*l.dir<0),dn=L.filter(l=>l.dir<0).sort((a,b)=>b.p-a.p)[0],up=L.filter(l=>l.dir>0).sort((a,b)=>a.p-b.p)[0];
-        m=L.length?tr(`가격 ${L.length}개를 지켜보고 있습니다.${dn?` 내려가면 ${f(dn.p)} (${dn.name})`:''}${dn&&up?',':''}${up?` 올라가면 ${f(up.p)} (${up.name})`:''}${dn||up?'에서 울립니다.':''}`,`Price levels being watched: ${L.length}.${dn?` Next below: ${f(dn.p)} (${dn.name}).`:''}${up?` Next above: ${f(up.p)} (${up.name}).`:''}`):tr('지켜볼 가격이 없습니다. 알림 종류와 플랜을 확인하세요.','There are no prices to watch. Check the alert types and your plan.');
+        m=L.length?tr(`가격 ${L.length}개를 지켜보고 있습니다.${dn?` 하락하면 ${f(dn.p)} (${dn.name})`:''}${dn&&up?',':''}${up?` 상승하면 ${f(up.p)} (${up.name})`:''}${dn||up?'에서 울립니다.':''}`,`Price levels being watched: ${L.length}.${dn?` Next below: ${f(dn.p)} (${dn.name}).`:''}${up?` Next above: ${f(up.p)} (${up.name}).`:''}`):tr('지켜볼 가격이 없습니다. 알림 종류와 플랜을 확인하세요.','There are no prices to watch. Check the alert types and your plan.');
       }
       const p=window.Notification?Notification.permission:'';
       if(p!=='granted')m+=st.phone?tr(' 이 브라우저의 알림은 막혀 있어 휴대폰으로만 보냅니다.',' Notifications are blocked in this browser, so alerts go to your phone only.'):tr(' 이 브라우저에서 알림이 허용되지 않아 화면 아래 기록에만 남습니다. 브라우저 설정에서 알림을 허용하거나 휴대폰 알림을 쓰세요.',' Notifications are not allowed in this browser, so alerts only appear in the log below. Allow them in your browser settings or use phone alerts.');
